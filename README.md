@@ -142,10 +142,10 @@ For photos, the image size is picked automatically: the smallest registered size
 - Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
 - Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
 - The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
+- No layer setting may share a name with a module setting. While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a clash overwrites the module's value. A layer field named `type` (0.2.0 to 0.2.2) replaced the module's own type and made the module disappear from the preview; it is now `layer_type`, and older layers are converted when they are read.
 - Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
-- `assets/js/bbis-bb-fixes.js` works around a Beaver Builder bug (seen in 2.11.1, any module type): a module added while another settings form is open is rendered twice, so it shows up twice or empty, or disappears when its column was re-rendered in between. The script checks the page right before Beaver Builder inserts a module and replaces an existing copy instead of adding another, or finds the column again. It loads in the builder only, always, and logs a `FIX:` line to the console when debug logging is on.
 
 ### Ajax endpoints
 
@@ -188,7 +188,6 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
     ├── assets/
     │   ├── js/bbis-geometry.js   dodecahedron math (browser and Node)
     │   ├── js/bbis-editor.js     the interactive editor
-    │   ├── js/bbis-bb-fixes.js   workaround for Beaver Builder adding modules twice
     │   ├── js/bbis-debug.js      console logging for the builder (debug mode only)
     │   └── css/bbis-editor.css   editor layout
     ├── languages/                .pot template and translations

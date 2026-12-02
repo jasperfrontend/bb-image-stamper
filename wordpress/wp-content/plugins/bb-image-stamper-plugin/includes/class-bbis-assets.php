@@ -49,12 +49,6 @@ class BBIS_Assets {
 			wp_enqueue_script( 'bbis-debug', BBIS_URL . 'assets/js/bbis-debug.js', array(), self::ver( 'assets/js/bbis-debug.js' ), false );
 		}
 
-		// Workaround for Beaver Builder adding new modules twice, or into a
-		// column that is no longer on the page (see the file for details).
-		if ( ! wp_script_is( 'bbis-bb-fixes', 'enqueued' ) ) {
-			wp_enqueue_script( 'bbis-bb-fixes', BBIS_URL . 'assets/js/bbis-bb-fixes.js', array(), self::ver( 'assets/js/bbis-bb-fixes.js' ), false );
-		}
-
 		// Both hooks can fire in the same request (BB's top-level UI clears the
 		// queue and asks again), so only attach the config once.
 		if ( wp_script_is( 'bbis-editor', 'registered' ) ) {

@@ -64,7 +64,8 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 	 * only collects attachment data for a module's top-level photo fields,
 	 * not for photos inside the layer list. A layer saved without
 	 * `photo_src` would show the bare attachment ID as a broken image, so
-	 * it is filled in here.
+	 * it is filled in here. Layers saved by 0.2.0 to 0.2.2 also get their
+	 * kind moved from `type` to `layer_type` (BBIS_Layers::upgrade()).
 	 *
 	 * @param object $settings Settings with defaults merged.
 	 * @param object $helper   Beaver Builder's module settings helper.
@@ -73,6 +74,8 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 	public function filter_settings( $settings, $helper ) {
 		if ( isset( $settings->layers ) && is_array( $settings->layers ) ) {
 			foreach ( $settings->layers as $layer ) {
+				BBIS_Layers::upgrade( $layer );
+
 				if ( is_object( $layer ) && ! empty( $layer->photo ) && is_numeric( $layer->photo ) && empty( $layer->photo_src ) ) {
 					$src = wp_get_attachment_image_url( (int) $layer->photo, 'full' );
 					if ( $src ) {
@@ -191,7 +194,8 @@ FLBuilder::register_settings_form(
 					'kind'  => array(
 						'title'  => '',
 						'fields' => array(
-							'type'  => array(
+							// Not `type`, see BBIS_Layers::defaults().
+							'layer_type' => array(
 								'type'    => 'select',
 								'label'   => __( 'Type', 'bb-image-stamper' ),
 								'default' => 'stamp',

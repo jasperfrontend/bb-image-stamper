@@ -94,7 +94,11 @@ class BBIS_Layers {
 	 */
 	public static function defaults() {
 		return array(
-			'type'        => 'stamp',
+			// Not `type`: while a layer form is open, Beaver Builder's preview
+			// sends the module form and the layer form together, and a layer
+			// field named `type` replaces the module's own type, which makes
+			// the module disappear from the page.
+			'layer_type'  => 'stamp',
 			'label'       => '',
 			'fill'        => 'color',
 			'fill_color'  => 'a8c5c0',
@@ -173,7 +177,7 @@ class BBIS_Layers {
 		$layer = array(
 			'index'    => (int) $index,
 			'raw'      => $raw,
-			'type'     => 'text' === $get( 'type' ) ? 'text' : 'stamp',
+			'type'     => 'text' === self::kind( $raw ) ? 'text' : 'stamp',
 			'label'    => sanitize_text_field( (string) $get( 'label' ) ),
 			'size'     => self::number( $get( 'size' ), 1, 400, 100 ),
 			'x'        => self::number( $get( 'offset_x' ), -200, 200, 0 ),
@@ -495,6 +499,39 @@ class BBIS_Layers {
 	}
 
 	/**
+	 * A layer's kind, `stamp` or `text`. Layers saved by 0.2.0 to 0.2.2 keep
+	 * it in `type` instead of `layer_type`.
+	 *
+	 * @param object $raw Layer settings.
+	 * @return string
+	 */
+	public static function kind( $raw ) {
+		if ( isset( $raw->layer_type ) && is_scalar( $raw->layer_type ) ) {
+			return (string) $raw->layer_type;
+		}
+		if ( isset( $raw->type ) && is_scalar( $raw->type ) ) {
+			return (string) $raw->type;
+		}
+		return 'stamp';
+	}
+
+	/**
+	 * Moves a layer's kind from `type` (0.2.0 to 0.2.2) to `layer_type`, so
+	 * the layer form shows it and no layer setting is named `type`.
+	 *
+	 * @param object $layer Layer settings, changed in place.
+	 */
+	public static function upgrade( $layer ) {
+		if ( ! is_object( $layer ) || ! isset( $layer->type ) ) {
+			return;
+		}
+		if ( ! isset( $layer->layer_type ) ) {
+			$layer->layer_type = $layer->type;
+		}
+		unset( $layer->type );
+	}
+
+	/**
 	 * A layer for a module saved before layers existed (version 0.1), built
 	 * from its stamp and edge settings. The stamp's data is copied into the
 	 * layer, so the module no longer depends on the library entry once saved.
@@ -568,6 +605,7 @@ class BBIS_Layers {
 		if ( ! is_array( $raw ) ) {
 			return null;
 		}
+		$raw['layer_type'] = self::kind( (object) $raw );
 
 		$out = array();
 		foreach ( self::defaults() as $key => $default ) {

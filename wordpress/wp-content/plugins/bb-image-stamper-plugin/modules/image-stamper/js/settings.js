@@ -23,13 +23,13 @@
 
 		init: function () {
 			var form = $( '.fl-builder-settings:visible' ).last();
-			dbg( 'layer form opened', { type: form.find( 'select[name="type"]' ).val(), forms: $( '.fl-builder-settings:visible' ).length } );
+			dbg( 'layer form opened', { type: form.find( 'select[name="layer_type"]' ).val(), forms: $( '.fl-builder-settings:visible' ).length } );
 			var editorEl = form.find( '.bbis-editor' ).get( 0 );
 			var val = function ( name ) {
 				return form.find( 'select[name="' + name + '"]' ).val();
 			};
 			var update = function () {
-				var shape = 'stamp' === val( 'type' );
+				var shape = 'stamp' === val( 'layer_type' );
 				var solid = shape && 'solid' === val( 'shape' );
 
 				form.find( '#fl-field-stamp' ).toggle( shape && ( solid || 'photo' === val( 'fill' ) ) );
@@ -37,7 +37,7 @@
 				form.find( '#fl-field-edge_color, #fl-field-edge_width' ).toggle( solid && 'yes' === val( 'show_edges' ) );
 			};
 
-			form.find( 'select[name="type"], select[name="fill"], select[name="shape"], select[name="show_edges"]' ).on( 'change', update );
+			form.find( 'select[name="layer_type"], select[name="fill"], select[name="shape"], select[name="show_edges"]' ).on( 'change', update );
 			update();
 
 			if ( ! editorEl ) {
@@ -77,12 +77,20 @@
 		if ( ! layer ) {
 			return '';
 		}
-		if ( 'text' === layer.type ) {
+		if ( 'text' === ( layer.layer_type || layer.type ) ) {
 			return short( layer.heading || layer.text || '' );
+		}
+		// The sides field accepts any number, the renderer clamps it to the
+		// polygons that have a name.
+		var names = config.i18n.polygons || {};
+		var counts = Object.keys( names ).map( Number );
+		var sides = parseInt( layer.sides, 10 );
+		if ( counts.length && ! isNaN( sides ) ) {
+			sides = Math.min( Math.max( sides, Math.min.apply( null, counts ) ), Math.max.apply( null, counts ) );
 		}
 		var shape = 'solid' === layer.shape ? t( 'shapeSolid' )
 			: 'none' === layer.shape ? t( 'shapeNone' )
-			: ( config.i18n.polygons || {} )[ layer.sides ] || t( 'shapePolygon' );
+			: names[ sides ] || t( 'shapePolygon' );
 		var what = 'photo' === layer.fill
 			? ( layer.photo_src ? layer.photo_src.split( '/' ).pop() : t( 'photo' ) )
 			: ( layer.fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.fill_color ) ? '#' : '' ) + layer.fill_color : '' );
