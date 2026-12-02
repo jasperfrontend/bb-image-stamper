@@ -34,15 +34,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Geometry tests
         working-directory: ${{ env.PLUGIN_DIR }}
-        run: node --test tests/
+        # A glob, not a folder: Node 22+ would try to run a folder as a script.
+        run: node --test tests/*.test.js
 
       # Lint with the oldest supported PHP so newer syntax cannot slip in.
       - uses: shivammathur/setup-php@v2

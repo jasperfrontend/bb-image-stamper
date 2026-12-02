@@ -1,4 +1,4 @@
-/* Run: node --test tests/ */
+/* Run from the plugin folder: node --test tests/*.test.js */
 'use strict';
 
 const test = require( 'node:test' );

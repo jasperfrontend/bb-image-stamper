@@ -188,7 +188,7 @@ Run these from the plugin folder.
 ```sh
 # Geometry: solid structure, rotations, and that the clip outline matches the
 # true silhouette for 200 random orientations
-node --test tests/
+node --test tests/*.test.js
 
 # PHP syntax (LocalWP's PHP works fine for this)
 php -l bb-image-stamper.php
