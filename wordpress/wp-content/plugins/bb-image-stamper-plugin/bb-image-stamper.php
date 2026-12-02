@@ -26,6 +26,7 @@ define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );
 define( 'BBIS_GITHUB_REPO', 'jasperfrontend/bb-image-stamper' );
 
 require_once BBIS_DIR . 'includes/class-bbis-stamps.php';
+require_once BBIS_DIR . 'includes/class-bbis-layers.php';
 require_once BBIS_DIR . 'includes/class-bbis-ajax.php';
 require_once BBIS_DIR . 'includes/class-bbis-assets.php';
 require_once BBIS_DIR . 'includes/class-bbis-updater.php';
