@@ -1,10 +1,15 @@
 # BB Image Stamper
 
-A Beaver Builder plugin that cuts a photo into the shape of a 3D dodecahedron.
+A Beaver Builder plugin for stacked images: colours and photos cut into shapes, with text on top.
 
-You pick or upload a photo, frame a square part of it, then turn, move and size a dodecahedron on top of it. Press **Stamp** and the result is saved as a reusable stamp. A **Stamped Image** module places it on the page: the photo, clipped to the outline of the shape, optionally with the visible 3D edges drawn over it.
+The **Stack** module holds any number of layers. A layer is either a shape or text:
 
-The photo itself is never modified. Nothing new is written to the media library. A stamp is only a reference to the original attachment plus a few numbers: the square crop, the rotation and position of the shape, and its projected outline. The module renders those as an inline SVG with a `<clipPath>`, so stamped images only exist through this plugin.
+- A **shape layer** is a fill, a colour (with transparency) or a photo, cut out by a shape: a flat polygon with 3 to 12 sides, a 3D dodecahedron that you turn and position yourself, or no shape at all (the full square).
+- A **text layer** is a heading and a paragraph, both optional.
+
+Every layer has its own size, offset, rotation and opacity, and the layers can be put in any order. Whole stacks can be saved to a library and loaded into other modules.
+
+Photos are never modified and nothing new is written to the media library. A photo layer is only a reference to the original attachment plus a few numbers: the square crop, the pose of the shape and its projected outline. The module renders every shape layer as an inline SVG, with a `<clipPath>` for photos.
 
 ## Contents
 
@@ -25,51 +30,71 @@ The photo itself is never modified. Nothing new is written to the media library.
 - PHP 7.4 or newer
 - Beaver Builder (any edition that supports custom modules). Developed and tested with 2.11.1, including its iframe editor UI introduced in 2.9.
 
-Without Beaver Builder the plugin still registers the stamp library, but there is no module to place stamps with.
+Without Beaver Builder the plugin still registers the stack library, but there is no module to place stacks with.
 
 ## Installation
 
 1. Download `bb-image-stamper-plugin.zip` from the [latest release](https://github.com/jasperfrontend/bb-image-stamper/releases/latest) and upload it through **Plugins > Add New > Upload Plugin**. Copying the `wordpress/wp-content/plugins/bb-image-stamper-plugin` folder into `wp-content/plugins/` works too.
 2. Activate **BB Image Stamper**.
-3. Open a page in Beaver Builder. The **Stamped Image** module is listed under **Media**.
+3. Open a page in Beaver Builder. The **Stack** module is listed under **Media**.
 
 After that, new versions show up on the normal WordPress update screen, like any other plugin. See [Releases and updates](#releases-and-updates).
 
 ## Using it
 
-### Making a stamp
+### Building a stack
 
-1. Add a **Stamped Image** module and open its settings.
-2. Click **Choose photo**. The standard media dialog opens, so you can pick an existing photo or upload a new one.
-3. Shape the stamp in the preview. Pick a drag mode first:
-   - **Frame photo**: drag to choose which square part of the photo is used. The **Photo zoom** slider sets how much of the photo the square covers.
-   - **Rotate shape**: drag to turn the dodecahedron in 3D. Hold Shift while dragging to spin it around the viewing axis. **Reset rotation** returns to the starting pose.
-   - **Move shape**: drag to position the shape inside the square.
+1. Add a **Stack** module and open its settings. It starts with one layer: a pentagon in a soft green.
+2. Click a layer to edit it, or **Add** for a new one. The first layer in the list is at the back, the last one in front. Drag layers to restack them.
+3. In a layer, pick its **Type**:
+   - **Shape**: choose the **Fill** (a colour or a photo) and the **Shape** (a flat polygon with a number of sides, the 3D dodecahedron, or none for the full square).
+   - **Text**: fill in a heading, a paragraph or both. An empty one takes no space. The **Text style** tab sets colours and typography.
+4. On the **Position** tab, set the layer's size, offset, rotation and opacity. Offsets and size are percentages of the square. For text, size is the width of the text block.
+5. Save the layer, then the module.
 
-   **Shape size** sets the size of the dodecahedron. Arrow keys work on the preview as well (hold Shift for bigger steps).
-4. Give the stamp a name and press **Stamp**. The page preview updates straight away.
-5. Save the module as usual.
+Layers without a label get one automatically in the list, such as "Pentagon, #a8c5c0".
 
-If you try to save the module while the preview has changes that were not stamped yet, the first Save is held back with a warning. Press **Stamp** to keep the changes, or Save again to discard them.
+### Framing photos and turning the dodecahedron
 
-### The stamp library
+Photo layers and dodecahedron layers show an editor in the layer settings. Pick a drag mode:
 
-Every stamp is stored once and can be used on any number of pages. The dropdown at the top of the editor lists all stamps. Pick one to place it, or pick **New stamp** to start over.
+- **Frame photo**: drag to choose which square part of the photo is used. The **Photo zoom** slider sets how much of the photo the square covers.
+- **Rotate shape**: drag to turn the dodecahedron in 3D. Hold Shift while dragging to spin it around the viewing axis. **Reset rotation** returns to the starting pose.
+- **Move shape**: drag to position the dodecahedron inside the square. **Shape size** sets its size.
 
-Pressing **Stamp** on an existing stamp updates it everywhere it is used. The editor says so whenever a saved stamp is loaded. Use **Save as new** to keep the original and save your changes as a separate stamp.
+Arrow keys work on the preview as well (hold Shift for bigger steps). Changes apply right away; there is nothing extra to press. The **Show 3D edges** setting draws the visible edges of the dodecahedron, in any colour and width.
 
-All stamps are listed with a preview under **Media > Stamps** in wp-admin, where they can be renamed or deleted. New stamps can only be made from the module.
+### The stack library
+
+The **Library** section under the layer list saves and loads whole stacks.
+
+- **Load** replaces the module's layers with a copy of the chosen stack. Cancel the module settings to undo it. Later changes to the module do not change the library, and the other way round.
+- **Save as new stack** saves the module's layers under the name you give.
+- **Update chosen stack** overwrites the chosen stack with the module's layers.
+
+All stacks are listed with a preview under **Media > Stacks** in wp-admin. Each stack's page shows the stack and a summary of its layers, front first, for example:
+
+> **Top layer:** Heading "Hello world" in 25px bold Comic Sans MS<br>
+> **Layer 2:** Colour #1daaff at 45%, shaped as a pentagon, rotated 12°<br>
+> **Bottom layer:** photo-25.jpg cut out as a 600x600 square, shaped as a dodecahedron
+
+Stacks can be renamed and deleted there. They are changed in Beaver Builder: load, edit, save again.
+
+### Upgrading from 0.1
+
+Version 0.1 had one photo with a dodecahedron per module, and a library of such stamps. Both carry over:
+
+- An existing module shows up as a stack of one photo layer, with the same photo, crop, pose and edge settings. It renders exactly as before. The module is converted for good the next time it is saved in Beaver Builder.
+- Existing library stamps show up as one-layer stacks.
 
 ### Module settings
 
 | Tab | Setting | What it does |
 |---|---|---|
-| Stamp | Stamp editor | Photo, framing, shape and the stamp library, as described above. |
-| Display | Show 3D edges | Draws the visible edges of the dodecahedron over the photo. |
-| Display | Edge colour, Edge width | Colour (with transparency) and line width in pixels. The width stays the same at any image size. |
-| Display | Max width | Maximum width of the stamped image, per breakpoint. |
+| Layers | Layer list | The layers, back to front, as described above. |
+| Layers | Library | Load a stack from the library, or save the layers to it. |
+| Display | Max width | Maximum width of the stack, per breakpoint. |
 | Display | Alignment | Left, centre or right, per breakpoint. |
-| Display | Alt text | Accessible description. Leave it empty to use the photo's alt text from the media library. |
 
 ## How it works
 
@@ -83,12 +108,10 @@ The same file runs in the browser and in Node, which is how it is tested.
 
 ### Stored data
 
-A stamp is a private post of type `bbis_stamp`, with its data in the `_bbis_stamp` meta field:
+The module stores its layers in the `layers` setting, as Beaver Builder stores any repeated form: one settings object per layer. A shape layer that has been through the editor keeps the editor's result as JSON in its `stamp` setting:
 
 ```json
 {
-  "v": 1,
-  "attachment_id": 123,
   "crop":    { "x": 0.3125, "y": 0, "w": 0.625, "h": 1 },
   "shape":   { "q": [0.95, 0.2, -0.25, 0.05], "cx": 0.5, "cy": 0.5, "r": 0.42 },
   "polygon": [[0.41, 0.12], [0.73, 0.18], "..."],
@@ -96,25 +119,32 @@ A stamp is a private post of type `bbis_stamp`, with its data in the `_bbis_stam
 }
 ```
 
-- `crop` is the square, as fractions of the full photo's width (`x`, `w`) and height (`y`, `h`). Fractions make the stamp independent of which image size is loaded.
-- `shape` is what the editor needs to reopen the stamp: rotation quaternion `q`, centre `cx`/`cy` and circumradius `r`, all relative to the square.
-- `polygon` (the clip outline) and `edges` (the visible edges) are computed in the editor when you press Stamp, so the server never has to do any 3D math.
+- `crop` is the square, as fractions of the full photo's width (`x`, `w`) and height (`y`, `h`). Fractions make it independent of which image size is loaded. Without a crop, a photo layer uses the largest centred square.
+- `shape` is what the editor needs to reopen the dodecahedron: rotation quaternion `q`, centre `cx`/`cy` and circumradius `r`, all relative to the square.
+- `polygon` (the clip outline) and `edges` (the visible edges) are computed in the editor, so the server never has to do any 3D math. A dodecahedron layer that never went through the editor uses a default pose, precomputed in `BBIS_Layers::DEFAULT_SOLID` (a test checks it against the geometry code).
 
-Everything is validated and clamped on save (`BBIS_Stamps::sanitize()`), and saving requires a nonce plus the `edit_posts` and `upload_files` capabilities.
+A library stack is a private post of type `bbis_stamp` (the post type of 0.1), with its layers in the `_bbis_stack` meta field, in the same format. Layers are cleaned on save (`BBIS_Layers::clean()`): only the layer form's own settings are kept, and the editor's result is validated and clamped. Saving requires a nonce plus the `edit_posts` and `upload_files` capabilities. A post that only has 0.1's `_bbis_stamp` meta reads as a stack of one photo layer.
 
 ### Rendering
 
-`BBIS_Stamps::render_svg()` outputs a square SVG with a `viewBox` of 0 to 1000. The photo is placed as an `<image>` so that the stored crop fills the viewBox, and it is clipped with a `<clipPath>` built from the polygon. Edge lines use `vector-effect="non-scaling-stroke"` so their width is constant in screen pixels.
+The module outputs a square wrapper with one absolutely positioned element per layer, in list order and without any `z-index`. Positioned elements without a `z-index` paint in document order, so the order of the list is the order on screen. The wrapper isolates the stack (`isolation: isolate`), so nothing from outside can slide in between layers.
 
-The image size is picked automatically: the smallest registered size with the same aspect ratio as the original that still gives at least 1200 pixels across the crop, falling back to the full image. Hard-cropped sizes such as the thumbnail are skipped, because they would shift the crop.
+Each shape layer is an SVG with a `viewBox` of 0 to 1000: a polygon or rectangle for a colour, or an `<image>` clipped with a `<clipPath>` for a photo. The photo is placed so that the stored crop fills the viewBox. Edge lines use `vector-effect="non-scaling-stroke"` so their width is constant in screen pixels. Text layers are plain HTML.
+
+Size, offset, rotation and opacity are written to the module's CSS file, per layer (`modules/image-stamper/includes/frontend.css.php`), together with the text colours and typography.
+
+For photos, the image size is picked automatically: the smallest registered size with the same aspect ratio as the original that still gives at least 1200 pixels across the crop, falling back to the full image. Hard-cropped sizes such as the thumbnail are skipped, because they would shift the crop.
 
 ### Beaver Builder integration
 
-- The module lives in `modules/image-stamper/` and has the slug `image-stamper`. It passes its own `url` and `dir`, because Beaver Builder's automatic path detection fails when the plugin folder is a symlink or junction.
-- The editor is a custom field type, `bbis-stamp-editor`, registered through the `fl_builder_custom_fields` filter. Its markup is an Underscore template in `fields/stamp-editor.php`.
+- The module lives in `modules/image-stamper/` and keeps the slug `image-stamper` from 0.1. It passes its own `url` and `dir`, because Beaver Builder's automatic path detection fails when the plugin folder is a symlink or junction.
+- The layer list is a nested form (`bbis_layer`) in a field with `multiple` set, the same mechanism as Beaver Builder's own List module.
+- Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
+- Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
+- The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
+- Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
-- Only the hidden stamp ID input triggers Beaver Builder's preview refresh. The editor's own controls have no `name` and stop their `change` events, so dragging and sliding never cause a refresh.
-- The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, error colour, panel colours), so it follows the builder's light and dark themes.
+- The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
 
 ### Ajax endpoints
 
@@ -122,9 +152,10 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
 
 | Action | Purpose |
 |---|---|
-| `bbis_list_stamps` | Stamp IDs and titles for the library dropdown. |
-| `bbis_get_stamp` | One stamp's data plus its photo URL and dimensions. |
-| `bbis_save_stamp` | Create a stamp, or update one when an `id` is passed. |
+| `bbis_editor_image` | A photo's display URL and original dimensions, for the editor. |
+| `bbis_list_stacks` | Stack IDs and titles for the library dropdown. |
+| `bbis_get_stack` | One stack's layers. |
+| `bbis_save_stack` | Create a stack, or update one when an `id` is passed. |
 
 ## Repository layout
 
@@ -137,24 +168,27 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
 └── wordpress/wp-content/plugins/bb-image-stamper-plugin/
     ├── bb-image-stamper.php      plugin header, bootstrap, text domain
     ├── includes/
-    │   ├── class-bbis-stamps.php post type, validation, SVG rendering, admin list
+    │   ├── class-bbis-layers.php layer settings, validation, rendering, summaries
+    │   ├── class-bbis-stacks.php stack library: post type, storage, wp-admin screens
+    │   ├── class-bbis-stamps.php editor result validation, image helpers
     │   ├── class-bbis-ajax.php   ajax endpoints
     │   ├── class-bbis-assets.php editor scripts, styles and translated strings
     │   └── class-bbis-updater.php updates from GitHub releases
-    ├── fields/stamp-editor.php   template for the bbis-stamp-editor field
-    ├── modules/image-stamper/    the Stamped Image module
-    │   ├── image-stamper.php     module class and settings form
+    ├── fields/stamp-editor.php   template for the editor inside a layer
+    ├── fields/stack-library.php  template for the library controls
+    ├── modules/image-stamper/    the Stack module
+    │   ├── image-stamper.php     module class, settings form and layer form
     │   ├── includes/frontend.php markup
-    │   ├── includes/frontend.css.php  per-instance CSS (width, alignment)
+    │   ├── includes/frontend.css.php  per-instance CSS (layout, each layer's position and text style)
     │   ├── css/frontend.css
-    │   ├── js/settings.js        attaches the editor to the settings form
+    │   ├── js/settings.js        layer form logic, editor, library, automatic labels
     │   └── icon.svg
     ├── assets/
     │   ├── js/bbis-geometry.js   dodecahedron math (browser and Node)
     │   ├── js/bbis-editor.js     the interactive editor
     │   └── css/bbis-editor.css   editor layout
     ├── languages/                .pot template and translations
-    └── tests/geometry.test.js    geometry tests
+    └── tests/                    geometry tests, and a check of the default dodecahedron
 ```
 
 `local/` (the LocalWP site), `dist/` (local release builds), `.env`, `.idea/` and `docs/private/` are ignored by git.
@@ -243,14 +277,14 @@ The plugin README has the regeneration commands: [`wordpress/wp-content/plugins/
 
 ## Roadmap
 
-Planned for the next major version:
+Planned:
 
-- **Choose the number of sides**, instead of always a dodecahedron.
-- **Edit stamps from wp-admin**, and possibly make them open in Beaver Builder like pages.
+- **Choose the number of sides of the 3D solid**, instead of always a dodecahedron.
+- **Clip a whole stack** to one shape's outline, if it turns out to be needed.
 
 Smaller items:
 
-- **More room to edit.** In Beaver Builder's default panel size the preview fills the visible area and the Stamp button sits below the fold. A larger pop-out editor would help.
+- **More room to edit.** In Beaver Builder's default panel size the editor fills the visible area. A larger pop-out editor would help.
 - **Image resolution.** The 1200 pixel target for picking an image size is a first guess and may need tuning, or a setting.
 
 ## License

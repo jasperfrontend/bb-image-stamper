@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       BB Image Stamper
- * Description:       Layer a 3D dodecahedron over a photo, press Stamp, and place the result with the Stamped Image module in Beaver Builder. The original photo is never modified.
- * Version:           0.1.0
+ * Description:       Stack layers in Beaver Builder: colours and photos cut into polygons or a 3D dodecahedron, and text. Save stacks to a library and reuse them. Original photos are never modified.
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Tested up to:      7.1
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BBIS_VERSION', '0.1.0' );
+define( 'BBIS_VERSION', '0.2.0' );
 define( 'BBIS_FILE', __FILE__ );
 define( 'BBIS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );
@@ -26,6 +26,8 @@ define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );
 define( 'BBIS_GITHUB_REPO', 'jasperfrontend/bb-image-stamper' );
 
 require_once BBIS_DIR . 'includes/class-bbis-stamps.php';
+require_once BBIS_DIR . 'includes/class-bbis-layers.php';
+require_once BBIS_DIR . 'includes/class-bbis-stacks.php';
 require_once BBIS_DIR . 'includes/class-bbis-ajax.php';
 require_once BBIS_DIR . 'includes/class-bbis-assets.php';
 require_once BBIS_DIR . 'includes/class-bbis-updater.php';
@@ -40,14 +42,14 @@ function bbis_load_textdomain() {
 }
 add_action( 'init', 'bbis_load_textdomain', 0 );
 
-BBIS_Stamps::init();
+BBIS_Stacks::init();
 BBIS_Ajax::init();
 BBIS_Assets::init();
 BBIS_Updater::init();
 
 /**
  * Registers the Beaver Builder module and its custom editor field.
- * Beaver Builder must be active; without it the stamp library still works.
+ * Beaver Builder must be active; without it the stack library still works.
  */
 function bbis_load_module() {
 	if ( ! class_exists( 'FLBuilder' ) ) {
@@ -57,7 +59,8 @@ function bbis_load_module() {
 	add_filter(
 		'fl_builder_custom_fields',
 		static function ( $fields ) {
-			$fields['bbis-stamp-editor'] = BBIS_DIR . 'fields/stamp-editor.php';
+			$fields['bbis-stamp-editor']  = BBIS_DIR . 'fields/stamp-editor.php';
+			$fields['bbis-stack-library'] = BBIS_DIR . 'fields/stack-library.php';
 			return $fields;
 		}
 	);

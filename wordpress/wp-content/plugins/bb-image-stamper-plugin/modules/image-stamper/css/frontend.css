@@ -8,11 +8,47 @@
 	vertical-align: top;
 }
 
+/* The square. isolation keeps the layers in their own stacking context, so
+   nothing outside the module can slide in between them. */
+.bbis-stack {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	isolation: isolate;
+}
+
+/* Every layer fills the square. No z-index: document order is stack order. */
+.bbis-layer {
+	position: absolute;
+	inset: 0;
+	transform-origin: 50% 50%;
+}
+
 .bbis-stamp {
 	display: block;
 	width: 100%;
-	height: auto;
+	height: 100%;
 	overflow: visible;
+}
+
+.bbis-layer-text {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.bbis-text {
+	width: 100%;
+	text-align: center;
+	overflow-wrap: break-word;
+}
+
+.bbis-text > * {
+	margin: 0;
+}
+
+.bbis-text > * + * {
+	margin-top: 0.5em;
 }
 
 .bbis-stamp-placeholder {

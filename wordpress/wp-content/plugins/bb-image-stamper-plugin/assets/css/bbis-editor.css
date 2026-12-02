@@ -1,5 +1,5 @@
 /*
- * Stamp editor, shown inside Beaver Builder's module settings panel.
+ * Layer editor, shown inside Beaver Builder's layer settings form.
  *
  * Layout only. Colours, buttons, the mode switch (BB's button-group markup),
  * descriptions (.fl-field-description) and errors (.error) come from Beaver
@@ -19,17 +19,15 @@
 	min-width: 0;
 }
 
+.bbis-editor [hidden] {
+	display: none !important;
+}
+
 .bbis-editor .bbis-row {
 	display: flex;
 	gap: 8px;
 	align-items: center;
 	flex-wrap: wrap;
-}
-
-.bbis-editor .bbis-library-select,
-.bbis-editor .bbis-title {
-	flex: 1 1 160px;
-	min-width: 0;
 }
 
 /* Fixed-size square: widening the panel must not push the controls down. */
@@ -72,14 +70,14 @@
 .bbis-stage .bbis-empty {
 	position: absolute;
 	inset: 0;
-	display: flex;
+	display: none;
 	align-items: center;
 	justify-content: center;
 	pointer-events: none;
 }
 
-.bbis-stage.has-image .bbis-empty {
-	display: none;
+.bbis-stage.is-empty .bbis-empty {
+	display: flex;
 }
 
 .bbis-editor .bbis-slider {
@@ -94,10 +92,30 @@
 }
 
 .bbis-editor .bbis-hint,
-.bbis-editor .bbis-notice {
+.bbis-editor .bbis-status {
 	margin: 0;
 }
 
-.bbis-editor .bbis-status {
-	min-height: 1.4em;
+.bbis-editor .bbis-status:empty {
+	display: none;
+}
+
+/* Stack library, in the module's Layers tab. */
+.bbis-library [hidden] {
+	display: none !important;
+}
+.bbis-library-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 8px;
+}
+.bbis-library-select,
+.bbis-library-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+.bbis-library .bbis-status:empty {
+	display: none;
 }

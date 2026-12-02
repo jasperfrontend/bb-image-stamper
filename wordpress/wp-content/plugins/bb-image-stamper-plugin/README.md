@@ -27,7 +27,7 @@ Shipped so far: `nl_NL`.
 
 Translations in `wp-content/languages/plugins/` override the files bundled here.
 
-"Stamp" is both a noun and a verb, so it carries a context: `noun: one saved stamp` (the tab title and post type name) or `verb: button that saves the photo + shape`. They are translated separately.
+"Stack" appears twice: once as the module's name and once with the context `noun: one saved stack of layers` (the library's post type). Both are "Stapel" in Dutch, but other languages may need different words.
 
 Regenerate with WP-CLI. LocalWP ships it; replace `wp` with the full PHP and phar call if it is not on your PATH.
 

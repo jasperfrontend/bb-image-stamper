@@ -1,6 +1,6 @@
 <?php
 /**
- * Loads the stamp editor into the builder.
+ * Loads the layer editor into the builder.
  *
  * Since Beaver Builder 2.9 the settings panel lives in the top-level window
  * while the layout renders in an iframe. Module settings.js files run in the
@@ -53,7 +53,7 @@ class BBIS_Assets {
 		}
 
 		wp_enqueue_script( 'bbis-geometry', BBIS_URL . 'assets/js/bbis-geometry.js', array(), self::ver( 'assets/js/bbis-geometry.js' ), true );
-		wp_enqueue_script( 'bbis-editor', BBIS_URL . 'assets/js/bbis-editor.js', array( 'bbis-geometry', 'media-editor' ), self::ver( 'assets/js/bbis-editor.js' ), true );
+		wp_enqueue_script( 'bbis-editor', BBIS_URL . 'assets/js/bbis-editor.js', array( 'bbis-geometry' ), self::ver( 'assets/js/bbis-editor.js' ), true );
 		wp_enqueue_style( 'bbis-editor', BBIS_URL . 'assets/css/bbis-editor.css', array(), self::ver( 'assets/css/bbis-editor.css' ) );
 
 		wp_localize_script(
@@ -63,23 +63,40 @@ class BBIS_Assets {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( BBIS_Ajax::NONCE ),
 				'i18n'    => array(
-					'choosePhoto'     => __( 'Choose a photo', 'bb-image-stamper' ),
-					'usePhoto'        => __( 'Use this photo', 'bb-image-stamper' ),
-					'emptyStage'      => __( 'Choose a photo to start', 'bb-image-stamper' ),
-					/* translators: First option in the stamp library dropdown: start a new stamp instead of loading a saved one. */
-					'newStamp'        => __( 'New stamp', 'bb-image-stamper' ),
-					'loading'         => __( 'Loading…', 'bb-image-stamper' ),
-					'stamping'        => __( 'Stamping…', 'bb-image-stamper' ),
-					'stamped'         => __( 'Stamped. Save the module to keep it on this page.', 'bb-image-stamper' ),
-					'unstamped'       => __( 'Unstamped changes', 'bb-image-stamper' ),
-					'needPhoto'       => __( 'Choose a photo first.', 'bb-image-stamper' ),
-					'unsavedWarning'  => __( 'You have unstamped changes. Press Stamp to keep them, or Save again to discard them.', 'bb-image-stamper' ),
-					'sharedWarning'   => __( 'Stamp updates this stamp everywhere it is used. Use “Save as new” to keep the original.', 'bb-image-stamper' ),
-					'requestFailed'   => __( 'Something went wrong. Please try again.', 'bb-image-stamper' ),
-					'editorMissing'   => __( 'The stamp editor could not load. Reload the builder.', 'bb-image-stamper' ),
+					'loading'       => __( 'Loading…', 'bb-image-stamper' ),
+					'requestFailed' => __( 'Something went wrong. Please try again.', 'bb-image-stamper' ),
+					'editorMissing' => __( 'The editor could not load. Reload the builder.', 'bb-image-stamper' ),
+					'saving'        => __( 'Saving…', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'loaded'        => __( 'Loaded "%1$s".', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'saved'         => __( 'Saved "%1$s" to the library.', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'updated'       => __( 'Updated "%1$s" in the library.', 'bb-image-stamper' ),
+					'nameMissing'   => __( 'Give the stack a name first.', 'bb-image-stamper' ),
+					/* translators: automatic layer label. 1: shape, e.g. "Pentagon", 2: fill, e.g. "#1daaff" or a file name */
+					'autoLabel'     => __( '%1$s, %2$s', 'bb-image-stamper' ),
+					'shapeSolid'    => __( 'Dodecahedron', 'bb-image-stamper' ),
+					'shapeNone'     => __( 'Full square', 'bb-image-stamper' ),
+					'shapePolygon'  => __( 'Polygon', 'bb-image-stamper' ),
+					'photo'         => __( 'Photo', 'bb-image-stamper' ),
+					'polygons'      => self::polygon_names(),
 				),
 			)
 		);
+	}
+
+	/**
+	 * Polygon names by number of sides, capitalised, for layer labels.
+	 *
+	 * @return array
+	 */
+	private static function polygon_names() {
+		$names = array();
+		for ( $sides = BBIS_Layers::MIN_SIDES; $sides <= BBIS_Layers::MAX_SIDES; $sides++ ) {
+			$names[ $sides ] = ucfirst( BBIS_Layers::polygon_name( $sides ) );
+		}
+		return $names;
 	}
 
 	/**
