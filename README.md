@@ -134,7 +134,6 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
 ├── .env.example                  local site URL and test credentials (copy to .env)
 ├── .github/workflows/release.yml builds and publishes a release for every version tag
 ├── bin/build-release.py          builds the release zip and update manifest
-├── docs/v2.md                    plan for the next major version
 └── wordpress/wp-content/plugins/bb-image-stamper-plugin/
     ├── bb-image-stamper.php      plugin header, bootstrap, text domain
     ├── includes/
@@ -244,10 +243,10 @@ The plugin README has the regeneration commands: [`wordpress/wp-content/plugins/
 
 ## Roadmap
 
-The next major version is planned in [docs/v2.md](docs/v2.md):
+Planned for the next major version:
 
 - **Choose the number of sides**, instead of always a dodecahedron.
-- **Edit stamps from wp-admin**, and possibly make them open in Beaver Builder like pages. That document also explains why Beaver Builder cannot open stamps today.
+- **Edit stamps from wp-admin**, and possibly make them open in Beaver Builder like pages.
 
 Smaller items:
 
