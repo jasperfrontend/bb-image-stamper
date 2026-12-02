@@ -456,9 +456,6 @@
 			var value = JSON.stringify( data );
 			if ( this.input.value !== value ) {
 				this.input.value = value;
-				if ( root.BBISDebug ) {
-					root.BBISDebug.log( 'bbis', 'editor committed a change', { crop: data.crop, solid: !! data.polygon } );
-				}
 				this.input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 			}
 		},

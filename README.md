@@ -174,7 +174,6 @@ All go through `admin-ajax.php`, with the `bbis_editor` nonce in the `bbis_nonce
     │   ├── class-bbis-stamps.php editor result validation, image helpers
     │   ├── class-bbis-ajax.php   ajax endpoints
     │   ├── class-bbis-assets.php editor scripts, styles and translated strings
-    │   ├── class-bbis-debug.php  debug logging (BBIS_DEBUG or the bbis_debug filter)
     │   └── class-bbis-updater.php updates from GitHub releases
     ├── fields/stamp-editor.php   template for the editor inside a layer
     ├── fields/stack-library.php  template for the library controls
@@ -188,7 +187,6 @@ All go through `admin-ajax.php`, with the `bbis_editor` nonce in the `bbis_nonce
     ├── assets/
     │   ├── js/bbis-geometry.js   dodecahedron math (browser and Node)
     │   ├── js/bbis-editor.js     the interactive editor
-    │   ├── js/bbis-debug.js      console logging for the builder (debug mode only)
     │   └── css/bbis-editor.css   editor layout
     ├── languages/                .pot template and translations
     └── tests/                    geometry tests, and a check of the default dodecahedron
@@ -216,19 +214,6 @@ Things worth knowing about this setup:
 - **Firefox** does not accept LocalWP's self-signed certificate even after LocalWP trusts it in Windows. Accept the warning once per site; Firefox remembers the exception.
 - `WP_DEBUG` and `WP_DEBUG_LOG` are on in the local `wp-config.php`. Notices go to `local/app/public/wp-content/debug.log`.
 - Asset URLs carry the file's modification time in their version, so edited scripts and styles are never served from cache.
-
-### Debug logging
-
-Off by default. To turn it on, add this to the theme's `functions.php` (or `define( 'BBIS_DEBUG', true );` to `wp-config.php`):
-
-```php
-add_filter( 'fl_is_debug', '__return_true' ); // Beaver Builder's unminified scripts
-add_filter( 'bbis_debug', '__return_true' );  // this plugin's logging
-```
-
-The builder then logs to the browser console, in both of its windows: every Beaver Builder request (aborts included), every hook, every step of each layout render, and a watcher that reports modules that vanish from the layout or show up twice. `BBISDebug.dump()` prints the last 400 lines, `BBISDebug.state()` the render queue.
-
-PHP logs every builder request (action, node, time, peak memory, fatal errors, and which modules the returned HTML contains) to the PHP error log, which is `wp-content/debug.log` when `WP_DEBUG_LOG` is on. Lines start with `[bbis <id>]`; the console shows the same id as `php=<id>`.
 
 ### Tests and checks
 

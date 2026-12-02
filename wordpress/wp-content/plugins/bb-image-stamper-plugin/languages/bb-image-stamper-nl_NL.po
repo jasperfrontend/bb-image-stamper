@@ -19,7 +19,7 @@ msgstr ""
 msgid "BB Image Stamper"
 msgstr "BB Image Stamper"
 
-#: includes/class-bbis-assets.php:72
+#: includes/class-bbis-assets.php:66
 msgid "Loading…"
 msgstr "Laden…"
 
@@ -59,7 +59,7 @@ msgstr "Je hebt geen toestemming om deze foto te gebruiken."
 msgid "Your session expired. Reload the builder and try again."
 msgstr "Je sessie is verlopen. Laad de builder opnieuw en probeer het nog eens."
 
-#: includes/class-bbis-assets.php:73
+#: includes/class-bbis-assets.php:67
 msgid "Something went wrong. Please try again."
 msgstr "Er ging iets mis. Probeer het opnieuw."
 
@@ -133,7 +133,7 @@ msgid "Load"
 msgstr "Laden"
 
 #: fields/stamp-editor.php:15
-#: includes/class-bbis-assets.php:74
+#: includes/class-bbis-assets.php:68
 msgid "The editor could not load. Reload the builder."
 msgstr "De editor kon niet laden. Laad de builder opnieuw."
 
@@ -172,51 +172,51 @@ msgstr "Deze stapel heeft geen lagen om op te slaan."
 msgid "You are not allowed to manage stacks."
 msgstr "Je mag geen stapels beheren."
 
-#: includes/class-bbis-assets.php:75
+#: includes/class-bbis-assets.php:69
 msgid "Saving…"
 msgstr "Opslaan…"
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:77
+#: includes/class-bbis-assets.php:71
 #, php-format
 msgid "Loaded \"%1$s\"."
 msgstr "\"%1$s\" geladen."
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:79
+#: includes/class-bbis-assets.php:73
 #, php-format
 msgid "Saved \"%1$s\" to the library."
 msgstr "\"%1$s\" opgeslagen in de bibliotheek."
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:81
+#: includes/class-bbis-assets.php:75
 #, php-format
 msgid "Updated \"%1$s\" in the library."
 msgstr "\"%1$s\" bijgewerkt in de bibliotheek."
 
-#: includes/class-bbis-assets.php:82
+#: includes/class-bbis-assets.php:76
 msgid "Give the stack a name first."
 msgstr "Geef de stapel eerst een naam."
 
 #. translators: automatic layer label. 1: shape, e.g. "Pentagon", 2: fill, e.g. "#1daaff" or a file name
-#: includes/class-bbis-assets.php:84
+#: includes/class-bbis-assets.php:78
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: includes/class-bbis-assets.php:85
+#: includes/class-bbis-assets.php:79
 msgid "Dodecahedron"
 msgstr "Dodecaëder"
 
-#: includes/class-bbis-assets.php:86
+#: includes/class-bbis-assets.php:80
 msgid "Full square"
 msgstr "Volledig vierkant"
 
-#: includes/class-bbis-assets.php:87
+#: includes/class-bbis-assets.php:81
 msgid "Polygon"
 msgstr "Veelhoek"
 
-#: includes/class-bbis-assets.php:88
+#: includes/class-bbis-assets.php:82
 #: modules/bbis-stack/bbis-stack.php:214
 #: modules/bbis-stack/bbis-stack.php:230
 msgid "Photo"
