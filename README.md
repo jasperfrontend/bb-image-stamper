@@ -28,9 +28,9 @@ Photos are never modified and nothing new is written to the media library. A pho
 
 - WordPress 6.4 or newer
 - PHP 7.4 or newer
-- Beaver Builder (any edition that supports custom modules). Developed and tested with 2.11.1, including its iframe editor UI introduced in 2.9.
+- Beaver Builder 2.9 or newer (any edition that supports custom modules). Developed and tested with 2.11, including its iframe editor UI introduced in 2.9.
 
-Without Beaver Builder the plugin still registers the stack library, but there is no module to place stacks with.
+Without Beaver Builder the plugin still registers the stack library, but there is no module to place stacks with. On a Beaver Builder older than 2.9 the module is not registered either, because it relies on modules without a wrapper div (added in 2.9): admins get a notice in wp-admin, pages render without their stacks instead of crashing, and saved stacks stay in the library. The minimum is `BBIS_MIN_BB_VERSION` in `bb-image-stamper.php`.
 
 ## Installation
 
@@ -139,6 +139,7 @@ For photos, the image size is picked automatically: the smallest registered size
 - The module lives in `modules/bbis-stack/`, slug `bbis-stack`. Beaver Builder's module guide asks for a prefixed module folder and file name, so it cannot clash with a core or third-party module. The module passes its own `url` and `dir`, because Beaver Builder's automatic path detection fails when the plugin folder is a symlink or junction.
 - The module sets `include_wrapper` to `false`, as Beaver Builder's module guide recommends: there is no `fl-module-content` div, and `includes/frontend.php` prints the module's root element itself with `$module->render_attributes()`. That root carries both `fl-node-{id}` and `bbis-stamp-module`, so selectors for it are written as one compound selector (`.fl-node-{id}.bbis-stamp-module`, or `{node}.bbis-stamp-module` in a live preview). Margins from the Advanced tab apply to that root. There is no deprecated wrapped version.
 - The layer list is a nested form (`bbis_layer`) in a field with `multiple` set, the same mechanism as Beaver Builder's own List module.
+- Each row in the layer list shows the layer's label, or an automatic one ("Pentagon, #1daaff"). `js/settings.js` sets that text itself whenever a layer changes, because Beaver Builder only refreshes a row after its layer form is saved when the row had a `preview_text` value when the list was drawn (`ui-field-form.php` writes `data-preview-text` only then). New and unlabelled layers would otherwise keep their old text until the module is reopened.
 - Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
 - Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
 - The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.

@@ -19,7 +19,7 @@ msgstr ""
 msgid "BB Image Stamper"
 msgstr "BB Image Stamper"
 
-#: includes/class-bbis-assets.php:66
+#: includes/class-bbis-assets.php:71
 msgid "Loading…"
 msgstr "Laden…"
 
@@ -59,7 +59,7 @@ msgstr "Je hebt geen toestemming om deze foto te gebruiken."
 msgid "Your session expired. Reload the builder and try again."
 msgstr "Je sessie is verlopen. Laad de builder opnieuw en probeer het nog eens."
 
-#: includes/class-bbis-assets.php:67
+#: includes/class-bbis-assets.php:72
 msgid "Something went wrong. Please try again."
 msgstr "Er ging iets mis. Probeer het opnieuw."
 
@@ -133,7 +133,7 @@ msgid "Load"
 msgstr "Laden"
 
 #: fields/stamp-editor.php:15
-#: includes/class-bbis-assets.php:68
+#: includes/class-bbis-assets.php:73
 msgid "The editor could not load. Reload the builder."
 msgstr "De editor kon niet laden. Laad de builder opnieuw."
 
@@ -172,51 +172,51 @@ msgstr "Deze stapel heeft geen lagen om op te slaan."
 msgid "You are not allowed to manage stacks."
 msgstr "Je mag geen stapels beheren."
 
-#: includes/class-bbis-assets.php:69
+#: includes/class-bbis-assets.php:74
 msgid "Saving…"
 msgstr "Opslaan…"
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:71
+#: includes/class-bbis-assets.php:76
 #, php-format
 msgid "Loaded \"%1$s\"."
 msgstr "\"%1$s\" geladen."
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:73
+#: includes/class-bbis-assets.php:78
 #, php-format
 msgid "Saved \"%1$s\" to the library."
 msgstr "\"%1$s\" opgeslagen in de bibliotheek."
 
 #. translators: %1$s: stack name
-#: includes/class-bbis-assets.php:75
+#: includes/class-bbis-assets.php:80
 #, php-format
 msgid "Updated \"%1$s\" in the library."
 msgstr "\"%1$s\" bijgewerkt in de bibliotheek."
 
-#: includes/class-bbis-assets.php:76
+#: includes/class-bbis-assets.php:81
 msgid "Give the stack a name first."
 msgstr "Geef de stapel eerst een naam."
 
 #. translators: automatic layer label. 1: shape, e.g. "Pentagon", 2: fill, e.g. "#1daaff" or a file name
-#: includes/class-bbis-assets.php:78
+#: includes/class-bbis-assets.php:83
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: includes/class-bbis-assets.php:79
+#: includes/class-bbis-assets.php:84
 msgid "Dodecahedron"
 msgstr "Dodecaëder"
 
-#: includes/class-bbis-assets.php:80
+#: includes/class-bbis-assets.php:85
 msgid "Full square"
 msgstr "Volledig vierkant"
 
-#: includes/class-bbis-assets.php:81
+#: includes/class-bbis-assets.php:86
 msgid "Polygon"
 msgstr "Veelhoek"
 
-#: includes/class-bbis-assets.php:82
+#: includes/class-bbis-assets.php:87
 #: modules/bbis-stack/bbis-stack.php:214
 #: modules/bbis-stack/bbis-stack.php:230
 msgid "Photo"
@@ -555,3 +555,9 @@ msgstr "Opslaan als nieuwe stapel"
 #: fields/stack-library.php:27
 msgid "Update chosen stack"
 msgstr "Gekozen stapel bijwerken"
+
+#. translators: 1: required Beaver Builder version, 2: installed Beaver Builder version
+#: bb-image-stamper.php:110
+#, php-format
+msgid "BB Image Stamper needs Beaver Builder %1$s or later, and this site has %2$s. The Stack module is switched off until Beaver Builder is updated. Saved stacks stay in the library."
+msgstr "BB Image Stamper heeft Beaver Builder %1$s of nieuwer nodig, en deze site heeft %2$s. De Stapel-module staat uit tot Beaver Builder is bijgewerkt. Opgeslagen stapels blijven in de bibliotheek."

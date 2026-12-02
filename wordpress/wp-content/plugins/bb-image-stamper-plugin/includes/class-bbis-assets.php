@@ -38,9 +38,14 @@ class BBIS_Assets {
 	}
 
 	/**
-	 * Enqueues the editor scripts and styles.
+	 * Enqueues the editor scripts and styles, unless Beaver Builder is too
+	 * old to have the module registered (see bbis_load_module()).
 	 */
 	public static function enqueue_editor() {
+		if ( ! bbis_bb_supported() ) {
+			return;
+		}
+
 		wp_enqueue_media();
 
 		// Both hooks can fire in the same request (BB's top-level UI clears the
