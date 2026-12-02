@@ -3,11 +3,13 @@
  * Stack module: a square of freely stacked layers (colours and photos cut
  * into shapes, and text).
  *
- * Slug is `image-stamper` (this file's name) and must stay that way:
- * layouts reference modules by slug, and the module was called Stamped Image
- * before layers existed. The module passes its own `url` and `dir` because
- * the plugin may be symlinked/junctioned during development, which breaks
- * BB's ABSPATH-based URL guess.
+ * Slug is `bbis-stack` (this folder's and file's name). Beaver Builder's
+ * module guide asks for a prefixed folder and file name, so the module
+ * cannot clash with a core or third-party module.
+ *
+ * The module passes its own `url` and `dir` because the plugin may be
+ * symlinked/junctioned during development, which breaks BB's ABSPATH-based
+ * URL guess.
  *
  * Every setting, tab and section name starts with BBIS_Layers::PREFIX.
  *
@@ -19,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Stack module.
  */
-class BBIS_Image_Stamper_Module extends FLBuilderModule {
+class BBIS_Stack_Module extends FLBuilderModule {
 
 	/**
 	 * Constructor.
@@ -32,42 +34,15 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 				// Deliberately Beaver Builder's own string and text domain, so the
 				// module joins BB's existing "Media" group in every language.
 				'category'        => __( 'Media', 'fl-builder' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
-				'dir'             => BBIS_DIR . 'modules/image-stamper/',
-				'url'             => BBIS_URL . 'modules/image-stamper/',
+				'dir'             => BBIS_DIR . 'modules/bbis-stack/',
+				'url'             => BBIS_URL . 'modules/bbis-stack/',
 				'partial_refresh' => true,
 				'editor_export'   => false,
+				// No fl-module-content wrapper: includes/frontend.php prints the
+				// module's root element itself, with render_attributes().
+				'include_wrapper' => false,
 			)
 		);
-	}
-
-	/**
-	 * Brings saved settings up to date before Beaver Builder merges in the
-	 * defaults (a missing layer list would otherwise get the default layer):
-	 *
-	 *   - settings saved before 0.2.4 get their prefix, the module's own and
-	 *     each layer's (BBIS_Layers::prefix_legacy());
-	 *   - modules saved by 0.1 have a stamp and edge settings instead of a
-	 *     layer list, and get one photo layer built from those.
-	 *
-	 * @param object $settings Raw settings, changed in place.
-	 * @param object $defaults Module defaults.
-	 * @return object
-	 */
-	public function filter_raw_settings_defaults( $settings, $defaults ) {
-		BBIS_Layers::prefix_legacy( $settings, BBIS_Layers::legacy_names( array_keys( (array) $defaults ) ) );
-
-		if ( isset( $settings->bbis_layers ) && is_array( $settings->bbis_layers ) ) {
-			foreach ( $settings->bbis_layers as $layer ) {
-				BBIS_Layers::upgrade( $layer );
-			}
-		} elseif ( ! empty( $settings->stamp_id ) ) {
-			$layer = BBIS_Layers::legacy_layer( $settings );
-			if ( $layer ) {
-				$settings->bbis_layers = array( $layer );
-			}
-			BBIS_Debug::log( 'migrated 0.1 stamp ' . $settings->stamp_id . ' to layers', array( 'ok' => (bool) $layer ) );
-		}
-		return $settings;
 	}
 
 	/**
@@ -122,7 +97,7 @@ function bbis_slider( $min, $max, $step = 1 ) {
 }
 
 FLBuilder::register_module(
-	'BBIS_Image_Stamper_Module',
+	'BBIS_Stack_Module',
 	array(
 		'bbis_tab_layers'  => array(
 			'title'    => __( 'Layers', 'bb-image-stamper' ),
@@ -180,7 +155,8 @@ FLBuilder::register_module(
 							'responsive' => true,
 							'preview'    => array(
 								'type'     => 'css',
-								'selector' => '.bbis-stamp-module',
+								// {node} is the module's root element itself.
+								'selector' => '{node}.bbis-stamp-module',
 								'property' => 'text-align',
 							),
 						),

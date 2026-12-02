@@ -1,12 +1,12 @@
 <?php
 /**
  * Stamp data: a photo's square crop plus a 3D shape's pose, outline and
- * edges, all as fractions. Layers store it as the editor's result; 0.1 stored
- * it as a library item (see BBIS_Stacks, which reads those as one-layer
- * stacks). Also image helpers shared by the renderer and the editor.
+ * edges, all as fractions. Layers store it as the editor's result
+ * (`bbis_stamp`). Also image helpers shared by the renderer and the editor.
  *
- * Stamp data never touches the media library. It references an attachment by
- * ID and stores the crop and outline as numbers.
+ * Stamp data never touches the media library. The layer references its
+ * photo by attachment ID, and the stamp stores the crop and outline as
+ * numbers.
  *
  * @package BBImageStamper
  */
@@ -18,10 +18,6 @@ defined( 'ABSPATH' ) || exit;
  */
 class BBIS_Stamps {
 
-	/** Post type and meta key of 0.1's library items. */
-	const POST_TYPE = 'bbis_stamp';
-	const META_KEY  = '_bbis_stamp';
-
 	/** Size of the SVG viewBox. Stored coordinates are fractions (0..1) of it. */
 	const VIEWBOX = 1000;
 
@@ -30,50 +26,14 @@ class BBIS_Stamps {
 	const MAX_EDGES          = 30;
 
 	/**
-	 * Returns a stamp's sanitized data, or null when it is missing or broken.
-	 *
-	 * @param int $id Stamp post ID.
-	 * @return array|null
-	 */
-	public static function get( $id ) {
-		$id = absint( $id );
-		if ( ! $id || self::POST_TYPE !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
-			return null;
-		}
-		return self::sanitize( get_post_meta( $id, self::META_KEY, true ) );
-	}
-
-	/**
-	 * Validates and normalizes stamp data. Coordinates are fractions:
-	 * crop is relative to the full photo, polygon and edges to the square crop.
-	 *
-	 * @param mixed $raw Raw data.
-	 * @return array|null
-	 */
-	public static function sanitize( $raw ) {
-		$parts = self::sanitize_parts( $raw );
-		if ( ! $parts['attachment_id'] || ! wp_attachment_is_image( $parts['attachment_id'] ) || ! $parts['crop'] || count( $parts['polygon'] ) < 3 ) {
-			return null;
-		}
-
-		return array(
-			'v'             => 1,
-			'attachment_id' => $parts['attachment_id'],
-			'crop'          => $parts['crop'],
-			'shape'         => $parts['shape'],
-			'polygon'       => $parts['polygon'],
-			'edges'         => $parts['edges'],
-		);
-	}
-
-	/**
 	 * Sanitizes whatever parts of stamp data are present, without requiring
-	 * any of them. Layers use this: their photo and shape come from separate
-	 * settings, and the editor's result (crop, pose, outline, edges) may be
-	 * missing until the editor has been used.
+	 * any of them: the editor's result (crop, pose, outline, edges) may be
+	 * missing until the editor has been used. Coordinates are fractions:
+	 * crop is relative to the full photo, polygon and edges to the square
+	 * crop.
 	 *
 	 * @param mixed $raw Raw data.
-	 * @return array {attachment_id: int, crop: array|null, shape: array, polygon: array, edges: array}
+	 * @return array {crop: array|null, shape: array, polygon: array, edges: array}
 	 */
 	public static function sanitize_parts( $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
@@ -129,11 +89,10 @@ class BBIS_Stamps {
 		}
 
 		return array(
-			'attachment_id' => isset( $raw['attachment_id'] ) ? absint( $raw['attachment_id'] ) : 0,
-			'crop'          => $crop,
-			'shape'         => $shape,
-			'polygon'       => $polygon,
-			'edges'         => $edges,
+			'crop'    => $crop,
+			'shape'   => $shape,
+			'polygon' => $polygon,
+			'edges'   => $edges,
 		);
 	}
 

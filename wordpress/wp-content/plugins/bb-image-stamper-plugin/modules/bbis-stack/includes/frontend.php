@@ -2,7 +2,7 @@
 /**
  * Stack module output.
  *
- * @var BBIS_Image_Stamper_Module $module
+ * @var BBIS_Stack_Module $module
  * @var object                    $settings
  * @var string                    $id
  *
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 $bbis_layers = $module->get_layers();
 $bbis_html   = $bbis_layers ? BBIS_Layers::render( $bbis_layers, $id ) : '';
 ?>
-<div class="bbis-stamp-module">
+<div <?php $module->render_attributes( array( 'class' => array( 'bbis-stamp-module' ) ) ); ?>>
 	<?php if ( '' !== $bbis_html ) : ?>
 		<div class="bbis-stamp-wrap">
 			<div class="bbis-stack">

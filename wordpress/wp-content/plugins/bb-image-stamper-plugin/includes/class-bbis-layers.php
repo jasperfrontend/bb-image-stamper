@@ -32,7 +32,6 @@ class BBIS_Layers {
 	 * layer settings, library data). Beaver Builder's own forms use names
 	 * like `text`, `size` and `photo`, and its preview merges an open layer
 	 * form into the module's settings, so nothing of ours goes unprefixed.
-	 * Settings saved before 0.2.4 had no prefix: see prefix_legacy().
 	 */
 	const PREFIX = 'bbis_';
 
@@ -170,7 +169,6 @@ class BBIS_Layers {
 		if ( ! is_object( $raw ) ) {
 			return null;
 		}
-		$raw = self::upgrade( clone $raw );
 
 		// Missing keys fall back to the defaults. Empty values stay empty:
 		// numbers and selects are clamped below, and a cleared colour means
@@ -216,9 +214,6 @@ class BBIS_Layers {
 
 		if ( 'photo' === $layer['fill'] ) {
 			$attachment_id = absint( $get( 'bbis_photo' ) );
-			if ( ! $attachment_id && ! empty( $data['attachment_id'] ) ) {
-				$attachment_id = $data['attachment_id'];
-			}
 			if ( ! $attachment_id || ! wp_attachment_is_image( $attachment_id ) ) {
 				return null;
 			}
@@ -505,137 +500,6 @@ class BBIS_Layers {
 	}
 
 	/**
-	 * Renames settings saved before 0.2.4, which had no prefix, in place.
-	 * A property is renamed when its name is one of $names, or one of them
-	 * followed by "_" (responsive and unit variants, `photo_src`). When the
-	 * prefixed property already exists, it wins. $aliases maps old names
-	 * that also changed apart from getting the prefix.
-	 *
-	 * @param object   $settings Settings, changed in place.
-	 * @param string[] $names    Current names without the prefix (legacy_names()).
-	 * @param array    $aliases  Old name => current name without the prefix.
-	 * @return object The same settings.
-	 */
-	public static function prefix_legacy( $settings, $names, $aliases = array() ) {
-		if ( ! is_object( $settings ) ) {
-			return $settings;
-		}
-		foreach ( get_object_vars( $settings ) as $key => $value ) {
-			$name = isset( $aliases[ $key ] ) ? $aliases[ $key ] : (string) $key;
-			if ( 0 === strpos( $name, self::PREFIX ) || ! self::matches( $name, $names ) ) {
-				continue;
-			}
-			$new = self::PREFIX . $name;
-			if ( ! property_exists( $settings, $new ) ) {
-				$settings->$new = $value;
-			}
-			unset( $settings->$key );
-		}
-		return $settings;
-	}
-
-	/**
-	 * The prefixed names in a list without their prefix, which are the
-	 * names those settings had before 0.2.4. Other names are left out.
-	 *
-	 * @param string[] $keys Setting names.
-	 * @return string[]
-	 */
-	public static function legacy_names( $keys ) {
-		$names = array();
-		foreach ( $keys as $key ) {
-			if ( 0 === strpos( (string) $key, self::PREFIX ) ) {
-				$names[] = substr( $key, strlen( self::PREFIX ) );
-			}
-		}
-		return $names;
-	}
-
-	/**
-	 * Brings one layer's settings up to date, in place: prefixes the names
-	 * from before 0.2.4, including the layer's kind, which 0.2.0 to 0.2.2
-	 * stored as `type` and 0.2.3 as `layer_type`.
-	 *
-	 * @param object $layer Layer settings.
-	 * @return object The same settings.
-	 */
-	public static function upgrade( $layer ) {
-		return self::prefix_legacy( $layer, self::legacy_names( array_keys( self::defaults() ) ), array( 'type' => 'layer_type' ) );
-	}
-
-	/**
-	 * Whether a name is one of $names, or one of them followed by "_".
-	 *
-	 * @param string   $name  Name.
-	 * @param string[] $names Names.
-	 * @return bool
-	 */
-	private static function matches( $name, $names ) {
-		foreach ( $names as $base ) {
-			if ( $name === $base || 0 === strpos( $name, $base . '_' ) ) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * A layer for a module saved before layers existed (version 0.1), built
-	 * from its stamp and edge settings. The stamp's data is copied into the
-	 * layer, so the module no longer depends on the library entry once saved.
-	 *
-	 * @param object $settings Raw module settings.
-	 * @return object|null
-	 */
-	public static function legacy_layer( $settings ) {
-		$stamp_id = isset( $settings->stamp_id ) ? (int) $settings->stamp_id : 0;
-		$stamp    = BBIS_Stamps::get( $stamp_id );
-		if ( ! $stamp ) {
-			return null;
-		}
-
-		$layer = self::layer_from_stamp( $stamp, get_the_title( $stamp_id ) );
-
-		// 0.1's own module settings, only read here to build the layer.
-		$layer->bbis_show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
-		$layer->bbis_edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
-		$layer->bbis_edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
-		$layer->bbis_alt        = isset( $settings->alt ) ? (string) $settings->alt : '';
-
-		return $layer;
-	}
-
-	/**
-	 * Turns a stamp from the 0.1 library (a photo cut out by a dodecahedron)
-	 * into the settings of one photo layer.
-	 *
-	 * @param array  $stamp Sanitised stamp data (BBIS_Stamps::sanitize()).
-	 * @param string $label Layer label.
-	 * @return object Layer settings, as the layer form stores them.
-	 */
-	public static function layer_from_stamp( $stamp, $label ) {
-		$layer = (object) self::defaults();
-
-		$layer->bbis_label = (string) $label;
-		$layer->bbis_fill  = 'photo';
-		$layer->bbis_photo = (string) $stamp['attachment_id'];
-		// Beaver Builder's photo field shows its preview from this companion
-		// setting, which it writes itself when a photo is picked in the UI.
-		$layer->bbis_photo_src = (string) wp_get_attachment_image_url( $stamp['attachment_id'], 'full' );
-		$layer->bbis_shape     = 'solid';
-		$layer->bbis_stamp     = self::json(
-			array(
-				'crop'    => $stamp['crop'],
-				'shape'   => $stamp['shape'],
-				'polygon' => $stamp['polygon'],
-				'edges'   => $stamp['edges'],
-			)
-		);
-
-		return $layer;
-	}
-
-	/**
 	 * Cleans one layer's settings for storage in the stack library: only
 	 * the layer form's own settings, as strings (typography as nested
 	 * arrays of strings), and the editor's result re-encoded from its
@@ -654,7 +518,7 @@ class BBIS_Layers {
 		if ( ! is_object( $raw ) ) {
 			return null;
 		}
-		$raw = json_decode( wp_json_encode( self::upgrade( clone $raw ) ), true );
+		$raw = json_decode( wp_json_encode( $raw ), true );
 
 		$out = array();
 		foreach ( self::defaults() as $key => $default ) {

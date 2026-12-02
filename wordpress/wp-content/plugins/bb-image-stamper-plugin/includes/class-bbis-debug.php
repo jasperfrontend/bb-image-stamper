@@ -228,7 +228,7 @@ class BBIS_Debug {
 	 * @param FLBuilderModule $module Module.
 	 */
 	public static function module_start( $module ) {
-		if ( ! isset( $module->slug ) || 'image-stamper' !== $module->slug ) {
+		if ( ! isset( $module->slug ) || 'bbis-stack' !== $module->slug ) {
 			return;
 		}
 		$raw = isset( $module->settings->bbis_layers ) ? $module->settings->bbis_layers : null;
@@ -239,7 +239,6 @@ class BBIS_Debug {
 			array(
 				'raw_layers'    => is_array( $raw ) ? count( $raw ) : gettype( $raw ),
 				'usable_layers' => count( $module->get_layers() ),
-				'legacy_stamp'  => isset( $module->settings->stamp_id ) ? $module->settings->stamp_id : null,
 				'mem'           => size_format( memory_get_usage( true ) ),
 			)
 		);
@@ -251,7 +250,7 @@ class BBIS_Debug {
 	 * @param FLBuilderModule $module Module.
 	 */
 	public static function module_end( $module ) {
-		if ( ! isset( $module->slug ) || 'image-stamper' !== $module->slug || ! isset( self::$renders[ $module->node ] ) ) {
+		if ( ! isset( $module->slug ) || 'bbis-stack' !== $module->slug || ! isset( self::$renders[ $module->node ] ) ) {
 			return;
 		}
 		self::log( 'rendered Stack ' . $module->node . ' in ' . (int) round( ( microtime( true ) - self::$renders[ $module->node ] ) * 1000 ) . 'ms' );

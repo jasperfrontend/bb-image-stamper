@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: BB Image Stamper 0.2.1\n"
+"Project-Id-Version: BB Image Stamper 0.2.5\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T18:52:05+00:00\n"
+"POT-Creation-Date: 2026-12-02T20:28:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bb-image-stamper\n"
@@ -103,7 +103,7 @@ msgid "That photo no longer exists."
 msgstr ""
 
 #: includes/class-bbis-ajax.php:64
-#: includes/class-bbis-stacks.php:130
+#: includes/class-bbis-stacks.php:123
 msgid "That stack no longer exists."
 msgstr ""
 
@@ -112,19 +112,19 @@ msgid "You are not allowed to edit this stack."
 msgstr ""
 
 #: includes/class-bbis-ajax.php:94
-#: includes/class-bbis-stacks.php:113
+#: includes/class-bbis-stacks.php:106
 msgid "This stack has no layers to save."
 msgstr ""
 
-#: includes/class-bbis-ajax.php:101
+#: includes/class-bbis-ajax.php:100
 msgid "You are not allowed to use this photo."
 msgstr ""
 
-#: includes/class-bbis-ajax.php:123
+#: includes/class-bbis-ajax.php:122
 msgid "Your session expired. Reload the builder and try again."
 msgstr ""
 
-#: includes/class-bbis-ajax.php:126
+#: includes/class-bbis-ajax.php:125
 msgid "You are not allowed to manage stacks."
 msgstr ""
 
@@ -181,190 +181,190 @@ msgid "Polygon"
 msgstr ""
 
 #: includes/class-bbis-assets.php:88
-#: modules/image-stamper/image-stamper.php:227
-#: modules/image-stamper/image-stamper.php:243
+#: modules/bbis-stack/bbis-stack.php:214
+#: modules/bbis-stack/bbis-stack.php:230
 msgid "Photo"
 msgstr ""
 
 #. translators: %s: rotation in degrees, e.g. "-12"
-#: includes/class-bbis-layers.php:661
+#: includes/class-bbis-layers.php:612
 #, php-format
 msgid "rotated %s°"
 msgstr ""
 
 #. translators: %s: opacity percentage, e.g. "45"
-#: includes/class-bbis-layers.php:665
+#: includes/class-bbis-layers.php:616
 #, php-format
 msgid "%s%% opacity"
 msgstr ""
 
 #. translators: 1: heading text, 2: its style, e.g. "25px bold Comic Sans MS"
-#: includes/class-bbis-layers.php:674
+#: includes/class-bbis-layers.php:625
 #, php-format
 msgid "Heading \"%1$s\" in %2$s"
 msgstr ""
 
 #. translators: %s: heading text
-#: includes/class-bbis-layers.php:676
+#: includes/class-bbis-layers.php:627
 #, php-format
 msgid "Heading \"%s\""
 msgstr ""
 
 #. translators: 1: start of the paragraph, 2: its style, e.g. "16px Georgia"
-#: includes/class-bbis-layers.php:682
+#: includes/class-bbis-layers.php:633
 #, php-format
 msgid "paragraph \"%1$s\" in %2$s"
 msgstr ""
 
 #. translators: %s: start of the paragraph
-#: includes/class-bbis-layers.php:684
+#: includes/class-bbis-layers.php:635
 #, php-format
 msgid "paragraph \"%s\""
 msgstr ""
 
 #. translators: 1: file name, 2: side of the square crop in pixels
-#: includes/class-bbis-layers.php:696
+#: includes/class-bbis-layers.php:647
 #, php-format
 msgid "%1$s cut out as a %2$dx%2$d square"
 msgstr ""
 
 #. translators: %s: CSS colour, e.g. "#1daaff" or "#1daaff at 45%"
-#: includes/class-bbis-layers.php:700
+#: includes/class-bbis-layers.php:651
 #, php-format
 msgid "Colour %s"
 msgstr ""
 
-#: includes/class-bbis-layers.php:704
+#: includes/class-bbis-layers.php:655
 msgid "shaped as a dodecahedron"
 msgstr ""
 
 #. translators: %s: polygon name, e.g. "pentagon"
-#: includes/class-bbis-layers.php:707
+#: includes/class-bbis-layers.php:658
 #, php-format
 msgid "shaped as a %s"
 msgstr ""
 
-#: includes/class-bbis-layers.php:709
+#: includes/class-bbis-layers.php:660
 msgid "as a full square"
 msgstr ""
 
-#: includes/class-bbis-layers.php:723
+#: includes/class-bbis-layers.php:674
 msgid "triangle"
 msgstr ""
 
-#: includes/class-bbis-layers.php:724
+#: includes/class-bbis-layers.php:675
 msgid "diamond"
 msgstr ""
 
-#: includes/class-bbis-layers.php:725
+#: includes/class-bbis-layers.php:676
 msgid "pentagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:726
+#: includes/class-bbis-layers.php:677
 msgid "hexagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:727
+#: includes/class-bbis-layers.php:678
 msgid "heptagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:728
+#: includes/class-bbis-layers.php:679
 msgid "octagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:729
+#: includes/class-bbis-layers.php:680
 msgid "nonagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:730
+#: includes/class-bbis-layers.php:681
 msgid "decagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:731
+#: includes/class-bbis-layers.php:682
 msgid "hendecagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:732
+#: includes/class-bbis-layers.php:683
 msgid "dodecagon"
 msgstr ""
 
-#: includes/class-bbis-layers.php:754
+#: includes/class-bbis-layers.php:705
 msgid "bold"
 msgstr ""
 
-#: includes/class-bbis-layers.php:756
+#: includes/class-bbis-layers.php:707
 msgid "light"
 msgstr ""
 
-#: includes/class-bbis-layers.php:759
+#: includes/class-bbis-layers.php:710
 msgid "italic"
 msgstr ""
 
 #. translators: 1: hex colour, 2: alpha percentage
-#: includes/class-bbis-layers.php:783
+#: includes/class-bbis-layers.php:734
 #, php-format
 msgid "%1$s at %2$s%%"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:43
-#: includes/class-bbis-stacks.php:45
+#: includes/class-bbis-stacks.php:39
+#: includes/class-bbis-stacks.php:41
 msgid "Stacks"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:44
+#: includes/class-bbis-stacks.php:40
 msgctxt "noun: one saved stack of layers"
 msgid "Stack"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:46
+#: includes/class-bbis-stacks.php:42
 msgid "Edit stack"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:47
+#: includes/class-bbis-stacks.php:43
 msgid "Search stacks"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:48
+#: includes/class-bbis-stacks.php:44
 msgid "No stacks yet. Save one from the Stack module in Beaver Builder."
 msgstr ""
 
-#: includes/class-bbis-stacks.php:118
+#: includes/class-bbis-stacks.php:111
 msgid "Untitled stack"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:210
-#: includes/class-bbis-stacks.php:282
-#: modules/image-stamper/image-stamper.php:117
+#: includes/class-bbis-stacks.php:203
+#: includes/class-bbis-stacks.php:275
+#: modules/bbis-stack/bbis-stack.php:103
 msgid "Layers"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:221
+#: includes/class-bbis-stacks.php:214
 msgid "This stack has no layers that can be shown. A photo it used may have been deleted."
 msgstr ""
 
-#: includes/class-bbis-stacks.php:233
+#: includes/class-bbis-stacks.php:226
 msgid "To change this stack, load it into a Stack module in Beaver Builder, edit it there and save it to the library again."
 msgstr ""
 
-#: includes/class-bbis-stacks.php:247
+#: includes/class-bbis-stacks.php:240
 msgid "Only layer"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:249
+#: includes/class-bbis-stacks.php:242
 msgid "Top layer"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:251
+#: includes/class-bbis-stacks.php:244
 msgid "Bottom layer"
 msgstr ""
 
 #. translators: %d: layer number, counted from the top
-#: includes/class-bbis-stacks.php:254
+#: includes/class-bbis-stacks.php:247
 #, php-format
 msgid "Layer %d"
 msgstr ""
 
-#: includes/class-bbis-stacks.php:278
+#: includes/class-bbis-stacks.php:271
 msgid "Preview"
 msgstr ""
 
@@ -372,186 +372,186 @@ msgstr ""
 msgid "See the release notes on GitHub."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:28
+#: modules/bbis-stack/bbis-stack.php:32
 msgid "Stack"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:29
+#: modules/bbis-stack/bbis-stack.php:33
 msgid "Stacked layers in a square: colours and photos cut into shapes, and text."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:121
+#: modules/bbis-stack/bbis-stack.php:107
 msgid "The first layer is at the back, the last one in front. Drag layers to restack them."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:125
-#: modules/image-stamper/image-stamper.php:186
-#: modules/image-stamper/image-stamper.php:189
+#: modules/bbis-stack/bbis-stack.php:111
+#: modules/bbis-stack/bbis-stack.php:173
+#: modules/bbis-stack/bbis-stack.php:176
 msgid "Layer"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:134
+#: modules/bbis-stack/bbis-stack.php:120
 msgid "Library"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:146
+#: modules/bbis-stack/bbis-stack.php:132
 msgid "Display"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:149
+#: modules/bbis-stack/bbis-stack.php:135
 msgid "Layout"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:153
+#: modules/bbis-stack/bbis-stack.php:139
 msgid "Max width"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:167
+#: modules/bbis-stack/bbis-stack.php:153
 msgid "Alignment"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:196
+#: modules/bbis-stack/bbis-stack.php:183
 msgid "Type"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:199
-#: modules/image-stamper/image-stamper.php:254
-#: modules/image-stamper/image-stamper.php:258
+#: modules/bbis-stack/bbis-stack.php:186
+#: modules/bbis-stack/bbis-stack.php:241
+#: modules/bbis-stack/bbis-stack.php:245
 msgid "Shape"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:200
-#: modules/image-stamper/image-stamper.php:309
+#: modules/bbis-stack/bbis-stack.php:187
+#: modules/bbis-stack/bbis-stack.php:296
 msgid "Text"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:212
+#: modules/bbis-stack/bbis-stack.php:199
 msgid "Label"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:213
+#: modules/bbis-stack/bbis-stack.php:200
 msgid "For example: back pentagon, coral"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:214
+#: modules/bbis-stack/bbis-stack.php:201
 msgid "Only shown in the layer list."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:219
-#: modules/image-stamper/image-stamper.php:223
+#: modules/bbis-stack/bbis-stack.php:206
+#: modules/bbis-stack/bbis-stack.php:210
 msgid "Fill"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:226
-#: modules/image-stamper/image-stamper.php:236
-#: modules/image-stamper/image-stamper.php:386
-#: modules/image-stamper/image-stamper.php:402
+#: modules/bbis-stack/bbis-stack.php:213
+#: modules/bbis-stack/bbis-stack.php:223
+#: modules/bbis-stack/bbis-stack.php:373
+#: modules/bbis-stack/bbis-stack.php:389
 msgid "Colour"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:248
+#: modules/bbis-stack/bbis-stack.php:235
 msgid "Alt text"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:249
+#: modules/bbis-stack/bbis-stack.php:236
 msgid "Leave empty to use the photo's alt text from the media library."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:261
+#: modules/bbis-stack/bbis-stack.php:248
 msgid "Flat polygon"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:262
+#: modules/bbis-stack/bbis-stack.php:249
 msgid "Dodecahedron (3D)"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:263
+#: modules/bbis-stack/bbis-stack.php:250
 msgid "None (full square)"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:274
+#: modules/bbis-stack/bbis-stack.php:261
 msgid "Number of sides"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:285
+#: modules/bbis-stack/bbis-stack.php:272
 msgid "Show 3D edges"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:288
+#: modules/bbis-stack/bbis-stack.php:275
 msgid "No"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:289
+#: modules/bbis-stack/bbis-stack.php:276
 msgid "Yes"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:294
+#: modules/bbis-stack/bbis-stack.php:281
 msgid "Edge colour"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:301
+#: modules/bbis-stack/bbis-stack.php:288
 msgid "Edge width"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:313
-#: modules/image-stamper/image-stamper.php:382
+#: modules/bbis-stack/bbis-stack.php:300
+#: modules/bbis-stack/bbis-stack.php:369
 msgid "Heading"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:314
+#: modules/bbis-stack/bbis-stack.php:301
 msgid "Leave empty for no heading. It takes no space then."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:318
+#: modules/bbis-stack/bbis-stack.php:305
 msgid "Heading tag"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:324
-#: modules/image-stamper/image-stamper.php:398
+#: modules/bbis-stack/bbis-stack.php:311
+#: modules/bbis-stack/bbis-stack.php:385
 msgid "Paragraph"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:326
+#: modules/bbis-stack/bbis-stack.php:313
 msgid "Leave empty for no paragraph. It takes no space then."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:333
+#: modules/bbis-stack/bbis-stack.php:320
 msgid "Position"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:337
+#: modules/bbis-stack/bbis-stack.php:324
 msgid "Offsets and size are percentages of the square. For text, size is the width of the text block."
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:341
+#: modules/bbis-stack/bbis-stack.php:328
 msgid "Size"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:348
+#: modules/bbis-stack/bbis-stack.php:335
 msgid "Horizontal offset"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:355
+#: modules/bbis-stack/bbis-stack.php:342
 msgid "Vertical offset"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:362
+#: modules/bbis-stack/bbis-stack.php:349
 msgid "Rotation"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:369
+#: modules/bbis-stack/bbis-stack.php:356
 msgid "Opacity"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:379
+#: modules/bbis-stack/bbis-stack.php:366
 msgid "Text style"
 msgstr ""
 
-#: modules/image-stamper/image-stamper.php:392
-#: modules/image-stamper/image-stamper.php:408
+#: modules/bbis-stack/bbis-stack.php:379
+#: modules/bbis-stack/bbis-stack.php:395
 msgid "Typography"
 msgstr ""
 
-#: modules/image-stamper/includes/frontend.php:26
+#: modules/bbis-stack/includes/frontend.php:26
 msgid "Add a layer: a colour or a photo cut into a shape, or text."
 msgstr ""

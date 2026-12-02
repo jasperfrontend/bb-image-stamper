@@ -3,10 +3,6 @@
  * Stack library: a private post type in which every item is a whole stack
  * of layers, stored as the layer settings the module itself uses.
  *
- * The post type is the one 0.1 used for single stamps (bbis_stamp). A stamp
- * saved by 0.1 has no stack yet; it reads as a stack of one photo layer
- * until it is saved again.
- *
  * @package BBImageStamper
  */
 
@@ -17,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class BBIS_Stacks {
 
-	const POST_TYPE = 'bbis_stamp';
+	const POST_TYPE = 'bbis_stack';
 	const META_KEY  = '_bbis_stack';
 
 	/**
@@ -77,20 +73,17 @@ class BBIS_Stacks {
 		}
 
 		$stored = get_post_meta( $id, self::META_KEY, true );
-		if ( is_array( $stored ) && $stored ) {
-			$layers = array();
-			foreach ( $stored as $layer ) {
-				$clean = BBIS_Layers::clean( $layer );
-				if ( $clean ) {
-					$layers[] = json_decode( wp_json_encode( $clean ) );
-				}
-			}
-			return $layers ? $layers : null;
+		if ( ! is_array( $stored ) ) {
+			return null;
 		}
-
-		// A stamp saved by 0.1: one photo layer.
-		$stamp = BBIS_Stamps::get( $id );
-		return $stamp ? array( BBIS_Layers::layer_from_stamp( $stamp, get_the_title( $id ) ) ) : null;
+		$layers = array();
+		foreach ( $stored as $layer ) {
+			$clean = BBIS_Layers::clean( $layer );
+			if ( $clean ) {
+				$layers[] = json_decode( wp_json_encode( $clean ) );
+			}
+		}
+		return $layers ? $layers : null;
 	}
 
 	/**
@@ -312,7 +305,7 @@ class BBIS_Stacks {
 		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
 			return;
 		}
-		wp_enqueue_style( 'bbis-stack', BBIS_URL . 'modules/image-stamper/css/frontend.css', array(), BBIS_VERSION );
+		wp_enqueue_style( 'bbis-stack', BBIS_URL . 'modules/bbis-stack/css/frontend.css', array(), BBIS_VERSION );
 		wp_add_inline_style(
 			'bbis-stack',
 			'.bbis-admin-preview{max-width:100%}'

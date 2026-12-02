@@ -6,7 +6,7 @@
  * Layers are addressed by their position in the list (.bbis-layer-{index}).
  * No z-index anywhere: the order of the elements is the stacking order.
  *
- * @var BBIS_Image_Stamper_Module $module
+ * @var BBIS_Stack_Module $module
  * @var object                    $settings
  * @var string                    $id
  *
@@ -19,7 +19,8 @@ FLBuilderCSS::responsive_rule(
 	array(
 		'settings'     => $settings,
 		'setting_name' => 'bbis_align',
-		'selector'     => ".fl-node-$id .bbis-stamp-module",
+		// The module's root element carries both classes.
+		'selector'     => ".fl-node-$id.bbis-stamp-module",
 		'prop'         => 'text-align',
 	)
 );

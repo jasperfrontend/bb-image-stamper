@@ -109,7 +109,7 @@
 	 * The module form: the library (load a stack into the layer list, save
 	 * the list as a stack) and automatic labels in the layer list.
 	 */
-	FLBuilder.registerModuleHelper( 'image-stamper', {
+	FLBuilder.registerModuleHelper( 'bbis-stack', {
 
 		init: function () {
 			var form = $( 'form.fl-builder-module-settings:visible' ).last();

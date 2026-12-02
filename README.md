@@ -80,12 +80,9 @@ All stacks are listed with a preview under **Media > Stacks** in wp-admin. Each 
 
 Stacks can be renamed and deleted there. They are changed in Beaver Builder: load, edit, save again.
 
-### Upgrading from 0.1
+### Upgrading from older versions
 
-Version 0.1 had one photo with a dodecahedron per module, and a library of such stamps. Both carry over:
-
-- An existing module shows up as a stack of one photo layer, with the same photo, crop, pose and edge settings. It renders exactly as before. The module is converted for good the next time it is saved in Beaver Builder.
-- Existing library stamps show up as one-layer stacks.
+0.2.5 starts fresh. Stack modules and library stacks saved by earlier versions are not converted: old modules no longer render, and old library items no longer show up. Rebuild them with the current module.
 
 ### Module settings
 
@@ -125,7 +122,7 @@ The module stores its layers in the `bbis_layers` setting, as Beaver Builder sto
 - `shape` is what the editor needs to reopen the dodecahedron: rotation quaternion `q`, centre `cx`/`cy` and circumradius `r`, all relative to the square.
 - `polygon` (the clip outline) and `edges` (the visible edges) are computed in the editor, so the server never has to do any 3D math. A dodecahedron layer that never went through the editor uses a default pose, precomputed in `BBIS_Layers::DEFAULT_SOLID` (a test checks it against the geometry code).
 
-A library stack is a private post of type `bbis_stamp` (the post type of 0.1), with its layers in the `_bbis_stack` meta field, in the same format. Layers are cleaned on save (`BBIS_Layers::clean()`): only the layer form's own settings are kept, and the editor's result is validated and clamped. Saving requires a nonce plus the `edit_posts` and `upload_files` capabilities. A post that only has 0.1's `_bbis_stamp` meta reads as a stack of one photo layer.
+A library stack is a private post of type `bbis_stack`, with its layers in the `_bbis_stack` meta field, in the same format. Layers are cleaned on save (`BBIS_Layers::clean()`): only the layer form's own settings are kept, and the editor's result is validated and clamped. Saving requires a nonce plus the `edit_posts` and `upload_files` capabilities.
 
 ### Rendering
 
@@ -133,18 +130,19 @@ The module outputs a square wrapper with one absolutely positioned element per l
 
 Each shape layer is an SVG with a `viewBox` of 0 to 1000: a polygon or rectangle for a colour, or an `<image>` clipped with a `<clipPath>` for a photo. The photo is placed so that the stored crop fills the viewBox. Edge lines use `vector-effect="non-scaling-stroke"` so their width is constant in screen pixels. Text layers are plain HTML.
 
-Size, offset, rotation and opacity are written to the module's CSS file, per layer (`modules/image-stamper/includes/frontend.css.php`), together with the text colours and typography.
+Size, offset, rotation and opacity are written to the module's CSS file, per layer (`modules/bbis-stack/includes/frontend.css.php`), together with the text colours and typography.
 
 For photos, the image size is picked automatically: the smallest registered size with the same aspect ratio as the original that still gives at least 1200 pixels across the crop, falling back to the full image. Hard-cropped sizes such as the thumbnail are skipped, because they would shift the crop.
 
 ### Beaver Builder integration
 
-- The module lives in `modules/image-stamper/` and keeps the slug `image-stamper` from 0.1. It passes its own `url` and `dir`, because Beaver Builder's automatic path detection fails when the plugin folder is a symlink or junction.
+- The module lives in `modules/bbis-stack/`, slug `bbis-stack`. Beaver Builder's module guide asks for a prefixed module folder and file name, so it cannot clash with a core or third-party module. The module passes its own `url` and `dir`, because Beaver Builder's automatic path detection fails when the plugin folder is a symlink or junction.
+- The module sets `include_wrapper` to `false`, as Beaver Builder's module guide recommends: there is no `fl-module-content` div, and `includes/frontend.php` prints the module's root element itself with `$module->render_attributes()`. That root carries both `fl-node-{id}` and `bbis-stamp-module`, so selectors for it are written as one compound selector (`.fl-node-{id}.bbis-stamp-module`, or `{node}.bbis-stamp-module` in a live preview). Margins from the Advanced tab apply to that root. There is no deprecated wrapped version.
 - The layer list is a nested form (`bbis_layer`) in a field with `multiple` set, the same mechanism as Beaver Builder's own List module.
 - Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
 - Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
 - The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
-- While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a layer setting with the same name as a module setting overwrites it. In 0.2.0 to 0.2.2 a layer field named `type` replaced the module's own type, and the module disappeared from the preview. Since 0.2.4 every name has the `bbis_` prefix. Settings saved before that are renamed when they are read, in one place: `BBIS_Layers::prefix_legacy()`, called by the module before Beaver Builder merges in the defaults, and by `BBIS_Layers::normalize()` and `clean()` for library stacks. The old names are not listed anywhere: they are the current names without the prefix.
+- While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a layer setting with the same name as a module setting overwrites it. A layer field named `type` once replaced the module's own type, and the module disappeared from the preview. Beaver Builder's field reference reserves `type` and `connection`; every name here has the `bbis_` prefix, so no layer setting can collide with a module setting.
 - Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `bbis_photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
@@ -180,8 +178,8 @@ All go through `admin-ajax.php`, with the `bbis_editor` nonce in the `bbis_nonce
     │   └── class-bbis-updater.php updates from GitHub releases
     ├── fields/stamp-editor.php   template for the editor inside a layer
     ├── fields/stack-library.php  template for the library controls
-    ├── modules/image-stamper/    the Stack module
-    │   ├── image-stamper.php     module class, settings form and layer form
+    ├── modules/bbis-stack/       the Stack module
+    │   ├── bbis-stack.php        module class, settings form and layer form
     │   ├── includes/frontend.php markup
     │   ├── includes/frontend.css.php  per-instance CSS (layout, each layer's position and text style)
     │   ├── css/frontend.css
