@@ -122,12 +122,16 @@
 				return $( row ).find( '.fl-form-field-edit' ).siblings( 'input' );
 			};
 
+			// Every row's text comes from its saved settings: the label, or an
+			// automatic one. Beaver Builder only refreshes a row's text after
+			// its layer form is saved when the row had a label or heading
+			// when the list was drawn (ui-field-form.php only writes
+			// data-preview-text then), so new and unlabelled rows went stale.
 			var labelRows = function () {
 				rows().each( function () {
-					var preview = $( this ).find( '.fl-form-field-preview-text' );
-					if ( '' === $.trim( preview.text() ) ) {
-						preview.text( autoLabel( parse( input( this ).val() ) ) );
-					}
+					var layer = parse( input( this ).val() );
+					var label = layer && layer.bbis_label ? $.trim( String( layer.bbis_label ) ) : '';
+					$( this ).find( '.fl-form-field-preview-text' ).text( label ? short( label ) : autoLabel( layer ) );
 				} );
 			};
 			table.on( 'change', 'input', function () {
