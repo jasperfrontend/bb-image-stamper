@@ -63,7 +63,7 @@
 	cursor: grabbing;
 }
 
-.bbis-stage[data-mode="move"] .bbis-canvas {
+.bbis-stage[data-bbis-mode="move"] .bbis-canvas {
 	cursor: move;
 }
 

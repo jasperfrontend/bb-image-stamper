@@ -178,7 +178,7 @@ class BBIS_Stacks {
 	 * @return array[]
 	 */
 	public static function normalized( $id ) {
-		return BBIS_Layers::from_settings( (object) array( 'layers' => (array) self::get_layers( $id ) ) );
+		return BBIS_Layers::from_settings( (object) array( 'bbis_layers' => (array) self::get_layers( $id ) ) );
 	}
 
 	/**

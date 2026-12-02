@@ -9,6 +9,8 @@
  * the plugin may be symlinked/junctioned during development, which breaks
  * BB's ABSPATH-based URL guess.
  *
+ * Every setting, tab and section name starts with BBIS_Layers::PREFIX.
+ *
  * @package BBImageStamper
  */
 
@@ -39,20 +41,29 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 	}
 
 	/**
-	 * Modules saved before layers existed have a stamp and edge settings
-	 * instead of a layer list. They get one photo layer built from those,
-	 * before defaults are merged in (an absent `layers` would otherwise get
-	 * the default layer).
+	 * Brings saved settings up to date before Beaver Builder merges in the
+	 * defaults (a missing layer list would otherwise get the default layer):
 	 *
-	 * @param object $settings Raw settings.
+	 *   - settings saved before 0.2.4 get their prefix, the module's own and
+	 *     each layer's (BBIS_Layers::prefix_legacy());
+	 *   - modules saved by 0.1 have a stamp and edge settings instead of a
+	 *     layer list, and get one photo layer built from those.
+	 *
+	 * @param object $settings Raw settings, changed in place.
 	 * @param object $defaults Module defaults.
 	 * @return object
 	 */
 	public function filter_raw_settings_defaults( $settings, $defaults ) {
-		if ( ! isset( $settings->layers ) && ! empty( $settings->stamp_id ) ) {
+		BBIS_Layers::prefix_legacy( $settings, BBIS_Layers::legacy_names( array_keys( (array) $defaults ) ) );
+
+		if ( isset( $settings->bbis_layers ) && is_array( $settings->bbis_layers ) ) {
+			foreach ( $settings->bbis_layers as $layer ) {
+				BBIS_Layers::upgrade( $layer );
+			}
+		} elseif ( ! empty( $settings->stamp_id ) ) {
 			$layer = BBIS_Layers::legacy_layer( $settings );
 			if ( $layer ) {
-				$settings->layers = array( $layer );
+				$settings->bbis_layers = array( $layer );
 			}
 			BBIS_Debug::log( 'migrated 0.1 stamp ' . $settings->stamp_id . ' to layers', array( 'ok' => (bool) $layer ) );
 		}
@@ -60,26 +71,23 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 	}
 
 	/**
-	 * Beaver Builder's photo field previews its image from `photo_src`, and
-	 * only collects attachment data for a module's top-level photo fields,
-	 * not for photos inside the layer list. A layer saved without
-	 * `photo_src` would show the bare attachment ID as a broken image, so
-	 * it is filled in here. Layers saved by 0.2.0 to 0.2.2 also get their
-	 * kind moved from `type` to `layer_type` (BBIS_Layers::upgrade()).
+	 * Beaver Builder's photo field previews its image from `bbis_photo_src`,
+	 * and only collects attachment data for a module's top-level photo
+	 * fields, not for photos inside the layer list. A layer saved without
+	 * it would show the bare attachment ID as a broken image, so it is
+	 * filled in here.
 	 *
 	 * @param object $settings Settings with defaults merged.
 	 * @param object $helper   Beaver Builder's module settings helper.
 	 * @return object
 	 */
 	public function filter_settings( $settings, $helper ) {
-		if ( isset( $settings->layers ) && is_array( $settings->layers ) ) {
-			foreach ( $settings->layers as $layer ) {
-				BBIS_Layers::upgrade( $layer );
-
-				if ( is_object( $layer ) && ! empty( $layer->photo ) && is_numeric( $layer->photo ) && empty( $layer->photo_src ) ) {
-					$src = wp_get_attachment_image_url( (int) $layer->photo, 'full' );
+		if ( isset( $settings->bbis_layers ) && is_array( $settings->bbis_layers ) ) {
+			foreach ( $settings->bbis_layers as $layer ) {
+				if ( is_object( $layer ) && ! empty( $layer->bbis_photo ) && is_numeric( $layer->bbis_photo ) && empty( $layer->bbis_photo_src ) ) {
+					$src = wp_get_attachment_image_url( (int) $layer->bbis_photo, 'full' );
 					if ( $src ) {
-						$layer->photo_src = $src;
+						$layer->bbis_photo_src = $src;
 					}
 				}
 			}
@@ -116,28 +124,28 @@ function bbis_slider( $min, $max, $step = 1 ) {
 FLBuilder::register_module(
 	'BBIS_Image_Stamper_Module',
 	array(
-		'layers'  => array(
+		'bbis_tab_layers'  => array(
 			'title'    => __( 'Layers', 'bb-image-stamper' ),
 			'sections' => array(
-				'layers' => array(
+				'bbis_section_layers'  => array(
 					'title'       => '',
 					'description' => __( 'The first layer is at the back, the last one in front. Drag layers to restack them.', 'bb-image-stamper' ),
 					'fields'      => array(
-						'layers' => array(
+						'bbis_layers' => array(
 							'type'         => 'form',
 							'label'        => __( 'Layer', 'bb-image-stamper' ),
 							'form'         => 'bbis_layer',
-							'preview_text' => array( 'label', 'heading' ),
+							'preview_text' => array( 'bbis_label', 'bbis_heading' ),
 							'multiple'     => true,
 							'default'      => array( (object) BBIS_Layers::defaults() ),
 						),
 					),
 				),
-				'library' => array(
+				'bbis_section_library' => array(
 					'title'     => __( 'Library', 'bb-image-stamper' ),
 					'collapsed' => true,
 					'fields'    => array(
-						'library' => array(
+						'bbis_library' => array(
 							'type'  => 'bbis-stack-library',
 							'label' => '',
 						),
@@ -145,13 +153,13 @@ FLBuilder::register_module(
 				),
 			),
 		),
-		'display' => array(
+		'bbis_tab_display' => array(
 			'title'    => __( 'Display', 'bb-image-stamper' ),
 			'sections' => array(
-				'layout' => array(
+				'bbis_section_layout' => array(
 					'title'  => __( 'Layout', 'bb-image-stamper' ),
 					'fields' => array(
-						'max_width' => array(
+						'bbis_max_width' => array(
 							'type'       => 'unit',
 							'label'      => __( 'Max width', 'bb-image-stamper' ),
 							'responsive' => true,
@@ -165,7 +173,7 @@ FLBuilder::register_module(
 								'property' => 'max-width',
 							),
 						),
-						'align'     => array(
+						'bbis_align'     => array(
 							'type'       => 'align',
 							'label'      => __( 'Alignment', 'bb-image-stamper' ),
 							'default'    => 'center',
@@ -188,14 +196,13 @@ FLBuilder::register_settings_form(
 	array(
 		'title' => __( 'Layer', 'bb-image-stamper' ),
 		'tabs'  => array(
-			'layer'    => array(
+			'bbis_tab_layer'      => array(
 				'title'    => __( 'Layer', 'bb-image-stamper' ),
 				'sections' => array(
-					'kind'  => array(
+					'bbis_section_kind'  => array(
 						'title'  => '',
 						'fields' => array(
-							// Not `type`, see BBIS_Layers::defaults().
-							'layer_type' => array(
+							'bbis_layer_type' => array(
 								'type'    => 'select',
 								'label'   => __( 'Type', 'bb-image-stamper' ),
 								'default' => 'stamp',
@@ -204,14 +211,14 @@ FLBuilder::register_settings_form(
 									'text'  => __( 'Text', 'bb-image-stamper' ),
 								),
 								'toggle'  => array(
-									'stamp' => array( 'sections' => array( 'fill', 'shape' ) ),
+									'stamp' => array( 'sections' => array( 'bbis_section_fill', 'bbis_section_shape' ) ),
 									'text'  => array(
-										'sections' => array( 'text' ),
-										'tabs'     => array( 'text_style' ),
+										'sections' => array( 'bbis_section_text' ),
+										'tabs'     => array( 'bbis_tab_text_style' ),
 									),
 								),
 							),
-							'label' => array(
+							'bbis_label'      => array(
 								'type'        => 'text',
 								'label'       => __( 'Label', 'bb-image-stamper' ),
 								'placeholder' => __( 'For example: back pentagon, coral', 'bb-image-stamper' ),
@@ -219,10 +226,10 @@ FLBuilder::register_settings_form(
 							),
 						),
 					),
-					'fill'  => array(
+					'bbis_section_fill'  => array(
 						'title'  => __( 'Fill', 'bb-image-stamper' ),
 						'fields' => array(
-							'fill'       => array(
+							'bbis_fill'       => array(
 								'type'    => 'select',
 								'label'   => __( 'Fill', 'bb-image-stamper' ),
 								'default' => 'color',
@@ -231,33 +238,33 @@ FLBuilder::register_settings_form(
 									'photo' => __( 'Photo', 'bb-image-stamper' ),
 								),
 								'toggle'  => array(
-									'color' => array( 'fields' => array( 'fill_color' ) ),
-									'photo' => array( 'fields' => array( 'photo', 'alt' ) ),
+									'color' => array( 'fields' => array( 'bbis_fill_color' ) ),
+									'photo' => array( 'fields' => array( 'bbis_photo', 'bbis_alt' ) ),
 								),
 							),
-							'fill_color' => array(
+							'bbis_fill_color' => array(
 								'type'       => 'color',
 								'label'      => __( 'Colour', 'bb-image-stamper' ),
 								'default'    => 'a8c5c0',
 								'show_reset' => true,
 								'show_alpha' => true,
 							),
-							'photo'      => array(
+							'bbis_photo'      => array(
 								'type'        => 'photo',
 								'label'       => __( 'Photo', 'bb-image-stamper' ),
 								'show_remove' => true,
 							),
-							'alt'        => array(
+							'bbis_alt'        => array(
 								'type'  => 'text',
 								'label' => __( 'Alt text', 'bb-image-stamper' ),
 								'help'  => __( 'Leave empty to use the photo\'s alt text from the media library.', 'bb-image-stamper' ),
 							),
 						),
 					),
-					'shape' => array(
+					'bbis_section_shape' => array(
 						'title'  => __( 'Shape', 'bb-image-stamper' ),
 						'fields' => array(
-							'shape'      => array(
+							'bbis_shape'      => array(
 								'type'    => 'select',
 								'label'   => __( 'Shape', 'bb-image-stamper' ),
 								'default' => 'polygon',
@@ -270,21 +277,21 @@ FLBuilder::register_settings_form(
 								// Builder's toggles do not cascade, so a select toggle
 								// here would show them on text layers too.
 								'toggle'  => array(
-									'polygon' => array( 'fields' => array( 'sides' ) ),
+									'polygon' => array( 'fields' => array( 'bbis_sides' ) ),
 								),
 							),
-							'sides'      => array(
+							'bbis_sides'      => array(
 								'type'    => 'unit',
 								'label'   => __( 'Number of sides', 'bb-image-stamper' ),
 								'default' => '5',
 								'slider'  => bbis_slider( BBIS_Layers::MIN_SIDES, BBIS_Layers::MAX_SIDES ),
 							),
-							'stamp'      => array(
+							'bbis_stamp'      => array(
 								'type'    => 'bbis-stamp-editor',
 								'label'   => '',
 								'default' => '',
 							),
-							'show_edges' => array(
+							'bbis_show_edges' => array(
 								'type'    => 'select',
 								'label'   => __( 'Show 3D edges', 'bb-image-stamper' ),
 								'default' => 'no',
@@ -293,14 +300,14 @@ FLBuilder::register_settings_form(
 									'yes' => __( 'Yes', 'bb-image-stamper' ),
 								),
 							),
-							'edge_color' => array(
+							'bbis_edge_color' => array(
 								'type'       => 'color',
 								'label'      => __( 'Edge colour', 'bb-image-stamper' ),
 								'default'    => 'ffffff',
 								'show_reset' => true,
 								'show_alpha' => true,
 							),
-							'edge_width' => array(
+							'bbis_edge_width' => array(
 								'type'    => 'unit',
 								'label'   => __( 'Edge width', 'bb-image-stamper' ),
 								'default' => '2',
@@ -309,21 +316,21 @@ FLBuilder::register_settings_form(
 							),
 						),
 					),
-					'text'  => array(
+					'bbis_section_text'  => array(
 						'title'  => __( 'Text', 'bb-image-stamper' ),
 						'fields' => array(
-							'heading'     => array(
+							'bbis_heading'     => array(
 								'type'  => 'text',
 								'label' => __( 'Heading', 'bb-image-stamper' ),
 								'help'  => __( 'Leave empty for no heading. It takes no space then.', 'bb-image-stamper' ),
 							),
-							'heading_tag' => array(
+							'bbis_heading_tag' => array(
 								'type'    => 'select',
 								'label'   => __( 'Heading tag', 'bb-image-stamper' ),
 								'default' => 'h2',
 								'options' => array_combine( BBIS_Layers::HEADING_TAGS, BBIS_Layers::HEADING_TAGS ),
 							),
-							'text'        => array(
+							'bbis_text'        => array(
 								'type'  => 'textarea',
 								'label' => __( 'Paragraph', 'bb-image-stamper' ),
 								'rows'  => 4,
@@ -333,42 +340,42 @@ FLBuilder::register_settings_form(
 					),
 				),
 			),
-			'position'   => array(
+			'bbis_tab_position'   => array(
 				'title'    => __( 'Position', 'bb-image-stamper' ),
 				'sections' => array(
-					'transform' => array(
+					'bbis_section_transform' => array(
 						'title'       => '',
 						'description' => __( 'Offsets and size are percentages of the square. For text, size is the width of the text block.', 'bb-image-stamper' ),
 						'fields'      => array(
-							'size'     => array(
+							'bbis_size'     => array(
 								'type'    => 'unit',
 								'label'   => __( 'Size', 'bb-image-stamper' ),
 								'default' => '100',
 								'units'   => array( '%' ),
 								'slider'  => bbis_slider( 5, 200 ),
 							),
-							'offset_x' => array(
+							'bbis_offset_x' => array(
 								'type'    => 'unit',
 								'label'   => __( 'Horizontal offset', 'bb-image-stamper' ),
 								'default' => '0',
 								'units'   => array( '%' ),
 								'slider'  => bbis_slider( -100, 100 ),
 							),
-							'offset_y' => array(
+							'bbis_offset_y' => array(
 								'type'    => 'unit',
 								'label'   => __( 'Vertical offset', 'bb-image-stamper' ),
 								'default' => '0',
 								'units'   => array( '%' ),
 								'slider'  => bbis_slider( -100, 100 ),
 							),
-							'rotation' => array(
+							'bbis_rotation' => array(
 								'type'    => 'unit',
 								'label'   => __( 'Rotation', 'bb-image-stamper' ),
 								'default' => '0',
 								'units'   => array( 'deg' ),
 								'slider'  => bbis_slider( -180, 180 ),
 							),
-							'opacity'  => array(
+							'bbis_opacity'  => array(
 								'type'    => 'unit',
 								'label'   => __( 'Opacity', 'bb-image-stamper' ),
 								'default' => '100',
@@ -379,35 +386,35 @@ FLBuilder::register_settings_form(
 					),
 				),
 			),
-			'text_style' => array(
+			'bbis_tab_text_style' => array(
 				'title'    => __( 'Text style', 'bb-image-stamper' ),
 				'sections' => array(
-					'heading_style' => array(
+					'bbis_section_heading_style' => array(
 						'title'  => __( 'Heading', 'bb-image-stamper' ),
 						'fields' => array(
-							'heading_color'      => array(
+							'bbis_heading_color'      => array(
 								'type'       => 'color',
 								'label'      => __( 'Colour', 'bb-image-stamper' ),
 								'show_reset' => true,
 								'show_alpha' => true,
 							),
-							'heading_typography' => array(
+							'bbis_heading_typography' => array(
 								'type'       => 'typography',
 								'label'      => __( 'Typography', 'bb-image-stamper' ),
 								'responsive' => true,
 							),
 						),
 					),
-					'text_style'    => array(
+					'bbis_section_text_style'    => array(
 						'title'  => __( 'Paragraph', 'bb-image-stamper' ),
 						'fields' => array(
-							'text_color'      => array(
+							'bbis_text_color'      => array(
 								'type'       => 'color',
 								'label'      => __( 'Colour', 'bb-image-stamper' ),
 								'show_reset' => true,
 								'show_alpha' => true,
 							),
-							'text_typography' => array(
+							'bbis_text_typography' => array(
 								'type'       => 'typography',
 								'label'      => __( 'Typography', 'bb-image-stamper' ),
 								'responsive' => true,

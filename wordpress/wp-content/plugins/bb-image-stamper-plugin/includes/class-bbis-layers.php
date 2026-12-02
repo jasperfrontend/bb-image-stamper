@@ -27,6 +27,15 @@ defined( 'ABSPATH' ) || exit;
  */
 class BBIS_Layers {
 
+	/**
+	 * Prefix of every setting name this plugin stores (module settings,
+	 * layer settings, library data). Beaver Builder's own forms use names
+	 * like `text`, `size` and `photo`, and its preview merges an open layer
+	 * form into the module's settings, so nothing of ours goes unprefixed.
+	 * Settings saved before 0.2.4 had no prefix: see prefix_legacy().
+	 */
+	const PREFIX = 'bbis_';
+
 	/** Upper bound on layers per stack. */
 	const MAX_LAYERS = 30;
 
@@ -94,30 +103,26 @@ class BBIS_Layers {
 	 */
 	public static function defaults() {
 		return array(
-			// Not `type`: while a layer form is open, Beaver Builder's preview
-			// sends the module form and the layer form together, and a layer
-			// field named `type` replaces the module's own type, which makes
-			// the module disappear from the page.
-			'layer_type'  => 'stamp',
-			'label'       => '',
-			'fill'        => 'color',
-			'fill_color'  => 'a8c5c0',
-			'photo'       => '',
-			'alt'         => '',
-			'shape'       => 'polygon',
-			'sides'       => '5',
-			'stamp'       => '',
-			'show_edges'  => 'no',
-			'edge_color'  => 'ffffff',
-			'edge_width'  => '2',
-			'heading'     => '',
-			'heading_tag' => 'h2',
-			'text'        => '',
-			'size'        => '100',
-			'offset_x'    => '0',
-			'offset_y'    => '0',
-			'rotation'    => '0',
-			'opacity'     => '100',
+			'bbis_layer_type'  => 'stamp',
+			'bbis_label'       => '',
+			'bbis_fill'        => 'color',
+			'bbis_fill_color'  => 'a8c5c0',
+			'bbis_photo'       => '',
+			'bbis_alt'         => '',
+			'bbis_shape'       => 'polygon',
+			'bbis_sides'       => '5',
+			'bbis_stamp'       => '',
+			'bbis_show_edges'  => 'no',
+			'bbis_edge_color'  => 'ffffff',
+			'bbis_edge_width'  => '2',
+			'bbis_heading'     => '',
+			'bbis_heading_tag' => 'h2',
+			'bbis_text'        => '',
+			'bbis_size'        => '100',
+			'bbis_offset_x'    => '0',
+			'bbis_offset_y'    => '0',
+			'bbis_rotation'    => '0',
+			'bbis_opacity'     => '100',
 		);
 	}
 
@@ -130,7 +135,7 @@ class BBIS_Layers {
 	 * @return array[]
 	 */
 	public static function from_settings( $settings ) {
-		$list = isset( $settings->layers ) ? $settings->layers : array();
+		$list = isset( $settings->bbis_layers ) ? $settings->bbis_layers : array();
 		if ( is_string( $list ) ) {
 			$list = json_decode( $list );
 		}
@@ -165,6 +170,7 @@ class BBIS_Layers {
 		if ( ! is_object( $raw ) ) {
 			return null;
 		}
+		$raw = self::upgrade( clone $raw );
 
 		// Missing keys fall back to the defaults. Empty values stay empty:
 		// numbers and selects are clamped below, and a cleared colour means
@@ -177,39 +183,39 @@ class BBIS_Layers {
 		$layer = array(
 			'index'    => (int) $index,
 			'raw'      => $raw,
-			'type'     => 'text' === self::kind( $raw ) ? 'text' : 'stamp',
-			'label'    => sanitize_text_field( (string) $get( 'label' ) ),
-			'size'     => self::number( $get( 'size' ), 1, 400, 100 ),
-			'x'        => self::number( $get( 'offset_x' ), -200, 200, 0 ),
-			'y'        => self::number( $get( 'offset_y' ), -200, 200, 0 ),
-			'rotation' => self::number( $get( 'rotation' ), -360, 360, 0 ),
-			'opacity'  => self::number( $get( 'opacity' ), 0, 100, 100 ),
+			'type'     => 'text' === $get( 'bbis_layer_type' ) ? 'text' : 'stamp',
+			'label'    => sanitize_text_field( (string) $get( 'bbis_label' ) ),
+			'size'     => self::number( $get( 'bbis_size' ), 1, 400, 100 ),
+			'x'        => self::number( $get( 'bbis_offset_x' ), -200, 200, 0 ),
+			'y'        => self::number( $get( 'bbis_offset_y' ), -200, 200, 0 ),
+			'rotation' => self::number( $get( 'bbis_rotation' ), -360, 360, 0 ),
+			'opacity'  => self::number( $get( 'bbis_opacity' ), 0, 100, 100 ),
 		);
 
 		if ( 'text' === $layer['type'] ) {
-			$tag                  = strtolower( (string) $get( 'heading_tag' ) );
-			$layer['heading']     = trim( (string) $get( 'heading' ) );
+			$tag                  = strtolower( (string) $get( 'bbis_heading_tag' ) );
+			$layer['heading']     = trim( (string) $get( 'bbis_heading' ) );
 			$layer['heading_tag'] = in_array( $tag, self::HEADING_TAGS, true ) ? $tag : 'h2';
-			$layer['text']        = trim( (string) $get( 'text' ) );
+			$layer['text']        = trim( (string) $get( 'bbis_text' ) );
 			if ( '' === $layer['heading'] && '' === $layer['text'] ) {
 				return null;
 			}
 			return $layer;
 		}
 
-		$layer['fill']  = 'photo' === $get( 'fill' ) ? 'photo' : 'color';
-		$layer['shape'] = in_array( $get( 'shape' ), array( 'polygon', 'solid', 'none' ), true ) ? $get( 'shape' ) : 'polygon';
-		$layer['sides'] = (int) self::number( $get( 'sides' ), self::MIN_SIDES, self::MAX_SIDES, 5 );
-		$layer['alt']   = sanitize_text_field( (string) $get( 'alt' ) );
+		$layer['fill']  = 'photo' === $get( 'bbis_fill' ) ? 'photo' : 'color';
+		$layer['shape'] = in_array( $get( 'bbis_shape' ), array( 'polygon', 'solid', 'none' ), true ) ? $get( 'bbis_shape' ) : 'polygon';
+		$layer['sides'] = (int) self::number( $get( 'bbis_sides' ), self::MIN_SIDES, self::MAX_SIDES, 5 );
+		$layer['alt']   = sanitize_text_field( (string) $get( 'bbis_alt' ) );
 
-		$data = $get( 'stamp' );
+		$data = $get( 'bbis_stamp' );
 		if ( is_string( $data ) && '' !== $data ) {
 			$data = json_decode( $data, true );
 		}
 		$data = BBIS_Stamps::sanitize_parts( is_object( $data ) ? json_decode( wp_json_encode( $data ), true ) : $data );
 
 		if ( 'photo' === $layer['fill'] ) {
-			$attachment_id = absint( $get( 'photo' ) );
+			$attachment_id = absint( $get( 'bbis_photo' ) );
 			if ( ! $attachment_id && ! empty( $data['attachment_id'] ) ) {
 				$attachment_id = $data['attachment_id'];
 			}
@@ -219,7 +225,7 @@ class BBIS_Layers {
 			$layer['attachment_id'] = $attachment_id;
 			$layer['crop']          = $data['crop'] ? $data['crop'] : self::cover_crop( $attachment_id );
 		} else {
-			$layer['color'] = self::css_color( $get( 'fill_color' ) );
+			$layer['color'] = self::css_color( $get( 'bbis_fill_color' ) );
 			if ( '' === $layer['color'] ) {
 				return null;
 			}
@@ -235,9 +241,9 @@ class BBIS_Layers {
 				$layer['outline'] = self::DEFAULT_SOLID['polygon'];
 				$layer['edges']   = self::DEFAULT_SOLID['edges'];
 			}
-			$layer['show_edges'] = 'yes' === $get( 'show_edges' );
-			$layer['edge_color'] = self::css_color( $get( 'edge_color' ) );
-			$layer['edge_width'] = self::number( $get( 'edge_width' ), 0, 50, 2 );
+			$layer['show_edges'] = 'yes' === $get( 'bbis_show_edges' );
+			$layer['edge_color'] = self::css_color( $get( 'bbis_edge_color' ) );
+			$layer['edge_width'] = self::number( $get( 'bbis_edge_width' ), 0, 50, 2 );
 			if ( '' === $layer['edge_color'] ) {
 				$layer['edge_color'] = '#ffffff';
 			}
@@ -499,36 +505,78 @@ class BBIS_Layers {
 	}
 
 	/**
-	 * A layer's kind, `stamp` or `text`. Layers saved by 0.2.0 to 0.2.2 keep
-	 * it in `type` instead of `layer_type`.
+	 * Renames settings saved before 0.2.4, which had no prefix, in place.
+	 * A property is renamed when its name is one of $names, or one of them
+	 * followed by "_" (responsive and unit variants, `photo_src`). When the
+	 * prefixed property already exists, it wins. $aliases maps old names
+	 * that also changed apart from getting the prefix.
 	 *
-	 * @param object $raw Layer settings.
-	 * @return string
+	 * @param object   $settings Settings, changed in place.
+	 * @param string[] $names    Current names without the prefix (legacy_names()).
+	 * @param array    $aliases  Old name => current name without the prefix.
+	 * @return object The same settings.
 	 */
-	public static function kind( $raw ) {
-		if ( isset( $raw->layer_type ) && is_scalar( $raw->layer_type ) ) {
-			return (string) $raw->layer_type;
+	public static function prefix_legacy( $settings, $names, $aliases = array() ) {
+		if ( ! is_object( $settings ) ) {
+			return $settings;
 		}
-		if ( isset( $raw->type ) && is_scalar( $raw->type ) ) {
-			return (string) $raw->type;
+		foreach ( get_object_vars( $settings ) as $key => $value ) {
+			$name = isset( $aliases[ $key ] ) ? $aliases[ $key ] : (string) $key;
+			if ( 0 === strpos( $name, self::PREFIX ) || ! self::matches( $name, $names ) ) {
+				continue;
+			}
+			$new = self::PREFIX . $name;
+			if ( ! property_exists( $settings, $new ) ) {
+				$settings->$new = $value;
+			}
+			unset( $settings->$key );
 		}
-		return 'stamp';
+		return $settings;
 	}
 
 	/**
-	 * Moves a layer's kind from `type` (0.2.0 to 0.2.2) to `layer_type`, so
-	 * the layer form shows it and no layer setting is named `type`.
+	 * The prefixed names in a list without their prefix, which are the
+	 * names those settings had before 0.2.4. Other names are left out.
 	 *
-	 * @param object $layer Layer settings, changed in place.
+	 * @param string[] $keys Setting names.
+	 * @return string[]
+	 */
+	public static function legacy_names( $keys ) {
+		$names = array();
+		foreach ( $keys as $key ) {
+			if ( 0 === strpos( (string) $key, self::PREFIX ) ) {
+				$names[] = substr( $key, strlen( self::PREFIX ) );
+			}
+		}
+		return $names;
+	}
+
+	/**
+	 * Brings one layer's settings up to date, in place: prefixes the names
+	 * from before 0.2.4, including the layer's kind, which 0.2.0 to 0.2.2
+	 * stored as `type` and 0.2.3 as `layer_type`.
+	 *
+	 * @param object $layer Layer settings.
+	 * @return object The same settings.
 	 */
 	public static function upgrade( $layer ) {
-		if ( ! is_object( $layer ) || ! isset( $layer->type ) ) {
-			return;
+		return self::prefix_legacy( $layer, self::legacy_names( array_keys( self::defaults() ) ), array( 'type' => 'layer_type' ) );
+	}
+
+	/**
+	 * Whether a name is one of $names, or one of them followed by "_".
+	 *
+	 * @param string   $name  Name.
+	 * @param string[] $names Names.
+	 * @return bool
+	 */
+	private static function matches( $name, $names ) {
+		foreach ( $names as $base ) {
+			if ( $name === $base || 0 === strpos( $name, $base . '_' ) ) {
+				return true;
+			}
 		}
-		if ( ! isset( $layer->layer_type ) ) {
-			$layer->layer_type = $layer->type;
-		}
-		unset( $layer->type );
+		return false;
 	}
 
 	/**
@@ -548,10 +596,11 @@ class BBIS_Layers {
 
 		$layer = self::layer_from_stamp( $stamp, get_the_title( $stamp_id ) );
 
-		$layer->show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
-		$layer->edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
-		$layer->edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
-		$layer->alt        = isset( $settings->alt ) ? (string) $settings->alt : '';
+		// 0.1's own module settings, only read here to build the layer.
+		$layer->bbis_show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
+		$layer->bbis_edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
+		$layer->bbis_edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
+		$layer->bbis_alt        = isset( $settings->alt ) ? (string) $settings->alt : '';
 
 		return $layer;
 	}
@@ -567,14 +616,14 @@ class BBIS_Layers {
 	public static function layer_from_stamp( $stamp, $label ) {
 		$layer = (object) self::defaults();
 
-		$layer->label = (string) $label;
-		$layer->fill  = 'photo';
-		$layer->photo = (string) $stamp['attachment_id'];
+		$layer->bbis_label = (string) $label;
+		$layer->bbis_fill  = 'photo';
+		$layer->bbis_photo = (string) $stamp['attachment_id'];
 		// Beaver Builder's photo field shows its preview from this companion
 		// setting, which it writes itself when a photo is picked in the UI.
-		$layer->photo_src = (string) wp_get_attachment_image_url( $stamp['attachment_id'], 'full' );
-		$layer->shape     = 'solid';
-		$layer->stamp     = self::json(
+		$layer->bbis_photo_src = (string) wp_get_attachment_image_url( $stamp['attachment_id'], 'full' );
+		$layer->bbis_shape     = 'solid';
+		$layer->bbis_stamp     = self::json(
 			array(
 				'crop'    => $stamp['crop'],
 				'shape'   => $stamp['shape'],
@@ -597,32 +646,32 @@ class BBIS_Layers {
 	 */
 	public static function clean( $raw ) {
 		if ( is_string( $raw ) ) {
-			$raw = json_decode( $raw, true );
+			$raw = json_decode( $raw );
 		}
-		if ( is_object( $raw ) ) {
-			$raw = json_decode( wp_json_encode( $raw ), true );
+		if ( is_array( $raw ) ) {
+			$raw = (object) $raw;
 		}
-		if ( ! is_array( $raw ) ) {
+		if ( ! is_object( $raw ) ) {
 			return null;
 		}
-		$raw['layer_type'] = self::kind( (object) $raw );
+		$raw = json_decode( wp_json_encode( self::upgrade( clone $raw ) ), true );
 
 		$out = array();
 		foreach ( self::defaults() as $key => $default ) {
 			$value = isset( $raw[ $key ] ) && is_scalar( $raw[ $key ] ) ? (string) $raw[ $key ] : $default;
-			if ( 'text' === $key ) {
+			if ( 'bbis_text' === $key ) {
 				$value = sanitize_textarea_field( $value );
-			} elseif ( 'stamp' !== $key ) {
+			} elseif ( 'bbis_stamp' !== $key ) {
 				$value = sanitize_text_field( $value );
 			}
 			$out[ $key ] = $value;
 		}
 
-		$out['photo']     = $out['photo'] ? (string) absint( $out['photo'] ) : '';
-		$out['photo_src'] = $out['photo'] ? (string) wp_get_attachment_image_url( (int) $out['photo'], 'full' ) : '';
+		$out['bbis_photo']     = $out['bbis_photo'] ? (string) absint( $out['bbis_photo'] ) : '';
+		$out['bbis_photo_src'] = $out['bbis_photo'] ? (string) wp_get_attachment_image_url( (int) $out['bbis_photo'], 'full' ) : '';
 
-		if ( '' !== $out['stamp'] ) {
-			$parts = BBIS_Stamps::sanitize_parts( json_decode( $out['stamp'], true ) );
+		if ( '' !== $out['bbis_stamp'] ) {
+			$parts = BBIS_Stamps::sanitize_parts( json_decode( $out['bbis_stamp'], true ) );
 			$keep  = array( 'shape' => $parts['shape'] );
 			if ( $parts['crop'] ) {
 				$keep['crop'] = $parts['crop'];
@@ -631,12 +680,12 @@ class BBIS_Layers {
 				$keep['polygon'] = $parts['polygon'];
 				$keep['edges']   = $parts['edges'];
 			}
-			$out['stamp'] = self::json( $keep );
+			$out['bbis_stamp'] = self::json( $keep );
 		}
 
 		// Text colours and typography, including the responsive variants.
 		foreach ( $raw as $key => $value ) {
-			if ( ! preg_match( '/^(heading|text)_(color|typography)(_large|_medium|_responsive)?$/', $key ) ) {
+			if ( ! preg_match( '/^bbis_(heading|text)_(color|typography)(_large|_medium|_responsive)?$/', $key ) ) {
 				continue;
 			}
 			$out[ $key ] = is_array( $value ) ? self::clean_tree( $value, 3 ) : sanitize_text_field( (string) $value );
@@ -781,7 +830,7 @@ class BBIS_Layers {
 	 * @return string
 	 */
 	private static function describe_type( $raw, $part ) {
-		$typo = isset( $raw->{ $part . '_typography' } ) ? json_decode( wp_json_encode( $raw->{ $part . '_typography' } ), true ) : array();
+		$typo = isset( $raw->{ self::PREFIX . $part . '_typography' } ) ? json_decode( wp_json_encode( $raw->{ self::PREFIX . $part . '_typography' } ), true ) : array();
 		$out  = array();
 
 		if ( ! empty( $typo['font_size']['length'] ) ) {
@@ -799,7 +848,7 @@ class BBIS_Layers {
 		if ( ! empty( $typo['font_family'] ) && 'Default' !== $typo['font_family'] ) {
 			$out[] = $typo['font_family'];
 		}
-		$color = self::css_color( isset( $raw->{ $part . '_color' } ) ? $raw->{ $part . '_color' } : '' );
+		$color = self::css_color( isset( $raw->{ self::PREFIX . $part . '_color' } ) ? $raw->{ self::PREFIX . $part . '_color' } : '' );
 		if ( '' !== $color ) {
 			$out[] = self::color_name( $color );
 		}

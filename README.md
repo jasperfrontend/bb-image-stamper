@@ -108,7 +108,9 @@ The same file runs in the browser and in Node, which is how it is tested.
 
 ### Stored data
 
-The module stores its layers in the `layers` setting, as Beaver Builder stores any repeated form: one settings object per layer. A shape layer that has been through the editor keeps the editor's result as JSON in its `stamp` setting:
+Every name the plugin stores or sends starts with `bbis_` (`BBIS_Layers::PREFIX`): module settings, layer settings, tab and section IDs, and ajax parameters. Beaver Builder's own forms use plain names like `text`, `size` and `photo`, and its preview merges an open layer form into the module's settings (see below), so an unprefixed name can overwrite someone else's.
+
+The module stores its layers in the `bbis_layers` setting, as Beaver Builder stores any repeated form: one settings object per layer. A shape layer that has been through the editor keeps the editor's result as JSON in its `bbis_stamp` setting:
 
 ```json
 {
@@ -142,21 +144,21 @@ For photos, the image size is picked automatically: the smallest registered size
 - Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
 - Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
 - The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
-- No layer setting may share a name with a module setting. While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a clash overwrites the module's value. A layer field named `type` (0.2.0 to 0.2.2) replaced the module's own type and made the module disappear from the preview; it is now `layer_type`, and older layers are converted when they are read.
-- Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `photo_src` itself, so the thumbnails show.
+- While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a layer setting with the same name as a module setting overwrites it. In 0.2.0 to 0.2.2 a layer field named `type` replaced the module's own type, and the module disappeared from the preview. Since 0.2.4 every name has the `bbis_` prefix. Settings saved before that are renamed when they are read, in one place: `BBIS_Layers::prefix_legacy()`, called by the module before Beaver Builder merges in the defaults, and by `BBIS_Layers::normalize()` and `clean()` for library stacks. The old names are not listed anywhere: they are the current names without the prefix.
+- Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `bbis_photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
 
 ### Ajax endpoints
 
-All go through `admin-ajax.php` with the `bbis_editor` nonce.
+All go through `admin-ajax.php`, with the `bbis_editor` nonce in the `bbis_nonce` parameter. Other parameters are prefixed too: `bbis_id`, `bbis_title`, `bbis_layers`.
 
 | Action | Purpose |
 |---|---|
 | `bbis_editor_image` | A photo's display URL and original dimensions, for the editor. |
 | `bbis_list_stacks` | Stack IDs and titles for the library dropdown. |
 | `bbis_get_stack` | One stack's layers. |
-| `bbis_save_stack` | Create a stack, or update one when an `id` is passed. |
+| `bbis_save_stack` | Create a stack, or update one when a `bbis_id` is passed. |
 
 ## Repository layout
 

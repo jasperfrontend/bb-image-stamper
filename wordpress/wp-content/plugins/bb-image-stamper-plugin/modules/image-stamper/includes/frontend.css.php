@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 FLBuilderCSS::responsive_rule(
 	array(
 		'settings'     => $settings,
-		'setting_name' => 'align',
+		'setting_name' => 'bbis_align',
 		'selector'     => ".fl-node-$id .bbis-stamp-module",
 		'prop'         => 'text-align',
 	)
@@ -27,7 +27,7 @@ FLBuilderCSS::responsive_rule(
 FLBuilderCSS::responsive_rule(
 	array(
 		'settings'     => $settings,
-		'setting_name' => 'max_width',
+		'setting_name' => 'bbis_max_width',
 		'selector'     => ".fl-node-$id .bbis-stamp-wrap",
 		'prop'         => 'max-width',
 	)
@@ -60,7 +60,7 @@ foreach ( $module->get_layers() as $bbis_layer ) {
 		'heading' => '.bbis-text-heading',
 		'text'    => '.bbis-text-body',
 	) as $bbis_key => $bbis_class ) {
-		$bbis_color = BBIS_Layers::css_color( isset( $bbis_layer['raw']->{ $bbis_key . '_color' } ) ? $bbis_layer['raw']->{ $bbis_key . '_color' } : '' );
+		$bbis_color = BBIS_Layers::css_color( isset( $bbis_layer['raw']->{ BBIS_Layers::PREFIX . $bbis_key . '_color' } ) ? $bbis_layer['raw']->{ BBIS_Layers::PREFIX . $bbis_key . '_color' } : '' );
 		if ( '' !== $bbis_color ) {
 			FLBuilderCSS::rule(
 				array(
@@ -72,7 +72,7 @@ foreach ( $module->get_layers() as $bbis_layer ) {
 		FLBuilderCSS::typography_field_rule(
 			array(
 				'settings'     => $bbis_layer['raw'],
-				'setting_name' => $bbis_key . '_typography',
+				'setting_name' => BBIS_Layers::PREFIX . $bbis_key . '_typography',
 				'selector'     => "$bbis_sel $bbis_class",
 			)
 		);

@@ -81,7 +81,7 @@ class BBIS_Debug {
 		// The plugin's own admin-ajax endpoints.
 		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, for logging.
 		if ( wp_doing_ajax() && 0 === strpos( $action, 'bbis_' ) ) {
-			self::track( 'admin-ajax ' . $action, array( 'id' => isset( $_POST['id'] ) ? absint( $_POST['id'] ) : null ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read only, for logging.
+			self::track( 'admin-ajax ' . $action, array( 'id' => isset( $_POST['bbis_id'] ) ? absint( $_POST['bbis_id'] ) : null ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read only, for logging.
 		}
 	}
 
@@ -117,8 +117,8 @@ class BBIS_Debug {
 			'has_preview'     => isset( $post['node_preview'] ),
 			'keys'            => array_keys( $post ),
 		);
-		if ( isset( $post['node_preview']['layers'] ) ) {
-			$layers                    = $post['node_preview']['layers'];
+		if ( isset( $post['node_preview']['bbis_layers'] ) ) {
+			$layers                    = $post['node_preview']['bbis_layers'];
 			$context['preview_layers'] = is_array( $layers ) ? count( $layers ) : gettype( $layers );
 		}
 		self::track( 'BB ajax ' . $action, $context );
@@ -231,7 +231,7 @@ class BBIS_Debug {
 		if ( ! isset( $module->slug ) || 'image-stamper' !== $module->slug ) {
 			return;
 		}
-		$raw = isset( $module->settings->layers ) ? $module->settings->layers : null;
+		$raw = isset( $module->settings->bbis_layers ) ? $module->settings->bbis_layers : null;
 
 		self::$renders[ $module->node ] = microtime( true );
 		self::log(

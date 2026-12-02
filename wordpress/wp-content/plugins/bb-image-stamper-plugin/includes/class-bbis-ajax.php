@@ -32,7 +32,7 @@ class BBIS_Ajax {
 	public static function editor_image() {
 		self::guard();
 
-		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
+		$id = isset( $_POST['bbis_id'] ) ? absint( $_POST['bbis_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 		if ( ! $id || ! wp_attachment_is_image( $id ) || ! current_user_can( 'read_post', $id ) ) {
 			wp_send_json_error( array( 'message' => __( 'That photo no longer exists.', 'bb-image-stamper' ) ), 404 );
 		}
@@ -58,7 +58,7 @@ class BBIS_Ajax {
 	public static function get_stack() {
 		self::guard();
 
-		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
+		$id     = isset( $_POST['bbis_id'] ) ? absint( $_POST['bbis_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 		$layers = BBIS_Stacks::get_layers( $id );
 		if ( ! $layers ) {
 			wp_send_json_error( array( 'message' => __( 'That stack no longer exists.', 'bb-image-stamper' ) ), 404 );
@@ -80,9 +80,9 @@ class BBIS_Ajax {
 		self::guard();
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
-		$id    = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-		$json  = isset( $_POST['layers'] ) ? wp_unslash( $_POST['layers'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and cleaned per layer by BBIS_Layers::clean().
+		$id    = isset( $_POST['bbis_id'] ) ? absint( $_POST['bbis_id'] ) : 0;
+		$title = isset( $_POST['bbis_title'] ) ? sanitize_text_field( wp_unslash( $_POST['bbis_title'] ) ) : '';
+		$json  = isset( $_POST['bbis_layers'] ) ? wp_unslash( $_POST['bbis_layers'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and cleaned per layer by BBIS_Layers::clean().
 		// phpcs:enable
 
 		if ( $id && ! current_user_can( 'edit_post', $id ) ) {
@@ -94,10 +94,9 @@ class BBIS_Ajax {
 			wp_send_json_error( array( 'message' => __( 'This stack has no layers to save.', 'bb-image-stamper' ) ), 400 );
 		}
 		foreach ( $layers as $layer ) {
-			if ( is_string( $layer ) ) {
-				$layer = json_decode( $layer, true );
-			}
-			if ( is_array( $layer ) && ! empty( $layer['photo'] ) && ! current_user_can( 'read_post', absint( $layer['photo'] ) ) ) {
+			// clean() also brings settings with old, unprefixed names up to date.
+			$layer = BBIS_Layers::clean( $layer );
+			if ( $layer && '' !== $layer['bbis_photo'] && ! current_user_can( 'read_post', (int) $layer['bbis_photo'] ) ) {
 				wp_send_json_error( array( 'message' => __( 'You are not allowed to use this photo.', 'bb-image-stamper' ) ), 403 );
 			}
 		}
@@ -119,7 +118,7 @@ class BBIS_Ajax {
 	 * Nonce and capability check shared by all endpoints.
 	 */
 	private static function guard() {
-		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
+		if ( ! check_ajax_referer( self::NONCE, 'bbis_nonce', false ) ) {
 			wp_send_json_error( array( 'message' => __( 'Your session expired. Reload the builder and try again.', 'bb-image-stamper' ) ), 403 );
 		}
 		if ( ! current_user_can( 'edit_posts' ) || ! current_user_can( 'upload_files' ) ) {

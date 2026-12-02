@@ -243,7 +243,7 @@
 				safe( function () {
 					api.log( 'ajax', '-> #' + id + ' ' + action, {
 						node_id: data.node_id,
-						node_preview: data.node_preview ? ( data.node_preview.layers ? ( data.node_preview.layers.length + ' layers' ) : 'yes' ) : undefined,
+						node_preview: data.node_preview ? ( data.node_preview.bbis_layers ? ( data.node_preview.bbis_layers.length + ' layers' ) : 'yes' ) : undefined,
 						keys: Object.keys( data || {} )
 					} );
 				} );

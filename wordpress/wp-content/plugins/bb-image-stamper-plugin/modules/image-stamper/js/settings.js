@@ -23,21 +23,21 @@
 
 		init: function () {
 			var form = $( '.fl-builder-settings:visible' ).last();
-			dbg( 'layer form opened', { type: form.find( 'select[name="layer_type"]' ).val(), forms: $( '.fl-builder-settings:visible' ).length } );
+			dbg( 'layer form opened', { type: form.find( 'select[name="bbis_layer_type"]' ).val(), forms: $( '.fl-builder-settings:visible' ).length } );
 			var editorEl = form.find( '.bbis-editor' ).get( 0 );
 			var val = function ( name ) {
 				return form.find( 'select[name="' + name + '"]' ).val();
 			};
 			var update = function () {
-				var shape = 'stamp' === val( 'layer_type' );
-				var solid = shape && 'solid' === val( 'shape' );
+				var shape = 'stamp' === val( 'bbis_layer_type' );
+				var solid = shape && 'solid' === val( 'bbis_shape' );
 
-				form.find( '#fl-field-stamp' ).toggle( shape && ( solid || 'photo' === val( 'fill' ) ) );
-				form.find( '#fl-field-show_edges' ).toggle( solid );
-				form.find( '#fl-field-edge_color, #fl-field-edge_width' ).toggle( solid && 'yes' === val( 'show_edges' ) );
+				form.find( '#fl-field-bbis_stamp' ).toggle( shape && ( solid || 'photo' === val( 'bbis_fill' ) ) );
+				form.find( '#fl-field-bbis_show_edges' ).toggle( solid );
+				form.find( '#fl-field-bbis_edge_color, #fl-field-bbis_edge_width' ).toggle( solid && 'yes' === val( 'bbis_show_edges' ) );
 			};
 
-			form.find( 'select[name="layer_type"], select[name="fill"], select[name="shape"], select[name="show_edges"]' ).on( 'change', update );
+			form.find( 'select[name="bbis_layer_type"], select[name="bbis_fill"], select[name="bbis_shape"], select[name="bbis_show_edges"]' ).on( 'change', update );
 			update();
 
 			if ( ! editorEl ) {
@@ -46,7 +46,7 @@
 			if ( ! window.BBISEditor || ! window.BBISGeometry ) {
 				// Translated message rendered by the field template (PHP), so it
 				// works even when the editor script itself failed to load.
-				editorEl.textContent = editorEl.getAttribute( 'data-missing' );
+				editorEl.textContent = editorEl.getAttribute( 'data-bbis-missing' );
 				return;
 			}
 			new window.BBISEditor( editorEl );
@@ -77,23 +77,23 @@
 		if ( ! layer ) {
 			return '';
 		}
-		if ( 'text' === ( layer.layer_type || layer.type ) ) {
-			return short( layer.heading || layer.text || '' );
+		if ( 'text' === layer.bbis_layer_type ) {
+			return short( layer.bbis_heading || layer.bbis_text || '' );
 		}
 		// The sides field accepts any number, the renderer clamps it to the
 		// polygons that have a name.
 		var names = config.i18n.polygons || {};
 		var counts = Object.keys( names ).map( Number );
-		var sides = parseInt( layer.sides, 10 );
+		var sides = parseInt( layer.bbis_sides, 10 );
 		if ( counts.length && ! isNaN( sides ) ) {
 			sides = Math.min( Math.max( sides, Math.min.apply( null, counts ) ), Math.max.apply( null, counts ) );
 		}
-		var shape = 'solid' === layer.shape ? t( 'shapeSolid' )
-			: 'none' === layer.shape ? t( 'shapeNone' )
+		var shape = 'solid' === layer.bbis_shape ? t( 'shapeSolid' )
+			: 'none' === layer.bbis_shape ? t( 'shapeNone' )
 			: names[ sides ] || t( 'shapePolygon' );
-		var what = 'photo' === layer.fill
-			? ( layer.photo_src ? layer.photo_src.split( '/' ).pop() : t( 'photo' ) )
-			: ( layer.fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.fill_color ) ? '#' : '' ) + layer.fill_color : '' );
+		var what = 'photo' === layer.bbis_fill
+			? ( layer.bbis_photo_src ? layer.bbis_photo_src.split( '/' ).pop() : t( 'photo' ) )
+			: ( layer.bbis_fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.bbis_fill_color ) ? '#' : '' ) + layer.bbis_fill_color : '' );
 		return short( what ? fill( t( 'autoLabel' ), [ shape, what ] ) : shape );
 	};
 
@@ -113,8 +113,8 @@
 
 		init: function () {
 			var form = $( 'form.fl-builder-module-settings:visible' ).last();
-			dbg( 'Stack settings opened', { node: form.attr( 'data-node' ), layers: form.find( '#fl-field-layers .fl-builder-field-multiple' ).length } );
-			var table = form.find( '#fl-field-layers' );
+			dbg( 'Stack settings opened', { node: form.attr( 'data-node' ), layers: form.find( '#fl-field-bbis_layers .fl-builder-field-multiple' ).length } );
+			var table = form.find( '#fl-field-bbis_layers' );
 			var lib = form.find( '.bbis-library' );
 			var status = lib.find( '.bbis-status' );
 			var select = lib.find( '.bbis-library-select' );
@@ -153,7 +153,7 @@
 			};
 			var request = function ( action, data ) {
 				dbg( 'library request ' + action, data );
-				return $.post( config.ajaxUrl, $.extend( { action: action, nonce: config.nonce }, data ) ).then( function ( res ) {
+				return $.post( config.ajaxUrl, $.extend( { action: action, bbis_nonce: config.nonce }, data ) ).then( function ( res ) {
 					if ( ! res || ! res.success ) {
 						return $.Deferred().reject( res && res.data && res.data.message ).promise();
 					}
@@ -199,7 +199,7 @@
 				}
 				busy = true;
 				say( t( 'loading' ) );
-				request( 'bbis_get_stack', { id: id } ).then( function ( data ) {
+				request( 'bbis_get_stack', { bbis_id: id } ).then( function ( data ) {
 					var list = rows();
 					var first = list.first();
 					list.not( first ).remove();
@@ -210,7 +210,7 @@
 							row.insertAfter( rows().last() );
 						}
 						input( row ).val( JSON.stringify( layer ) );
-						row.find( '.fl-form-field-preview-text' ).text( layer.label || autoLabel( layer ) );
+						row.find( '.fl-form-field-preview-text' ).text( layer.bbis_label || autoLabel( layer ) );
 					} );
 
 					FLBuilder._initMultipleFields();
@@ -244,7 +244,7 @@
 				} );
 				busy = true;
 				say( t( 'saving' ) );
-				request( 'bbis_save_stack', { id: id || 0, title: title, layers: JSON.stringify( layers ) } ).then( function ( data ) {
+				request( 'bbis_save_stack', { bbis_id: id || 0, bbis_title: title, bbis_layers: JSON.stringify( layers ) } ).then( function ( data ) {
 					busy = false;
 					refresh( data.id );
 					say( fill( id ? t( 'updated' ) : t( 'saved' ), [ data.title ] ) );

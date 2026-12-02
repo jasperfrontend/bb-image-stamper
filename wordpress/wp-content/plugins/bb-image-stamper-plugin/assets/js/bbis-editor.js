@@ -37,7 +37,7 @@
 	function post( action, data ) {
 		var body = new FormData();
 		body.append( 'action', action );
-		body.append( 'nonce', CFG.nonce );
+		body.append( 'bbis_nonce', CFG.nonce );
 		Object.keys( data || {} ).forEach( function ( k ) { body.append( k, data[ k ] ); } );
 		return fetch( CFG.ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' } )
 			.then( function ( res ) { return res.json(); } )
@@ -133,11 +133,11 @@
 
 		readLayer: function () {
 			this.layer = {
-				fill: this.field( 'fill' ) || 'color',
-				color: cssColor( this.field( 'fill_color' ) ),
-				photo: parseInt( this.field( 'photo' ), 10 ) || 0,
-				shape: this.field( 'shape' ) || 'polygon',
-				sides: this.field( 'sides' )
+				fill: this.field( 'bbis_fill' ) || 'color',
+				color: cssColor( this.field( 'bbis_fill_color' ) ),
+				photo: parseInt( this.field( 'bbis_photo' ), 10 ) || 0,
+				shape: this.field( 'bbis_shape' ) || 'polygon',
+				sides: this.field( 'bbis_sides' )
 			};
 		},
 
@@ -158,7 +158,7 @@
 				// The stored crop belongs to the photo the layer was saved with.
 				var crop = photo === this.storedPhoto ? this.storedCrop : null;
 				this.status( t( 'loading' ) );
-				post( 'bbis_editor_image', { id: photo } ).then( function ( image ) {
+				post( 'bbis_editor_image', { bbis_id: photo } ).then( function ( image ) {
 					self.setImage( image, crop );
 				} ).catch( function ( err ) {
 					self.status( err.message, true );
@@ -169,12 +169,12 @@
 			}
 
 			var modes = { frame: this.isPhoto(), rotate: this.isSolid(), move: this.isSolid() };
-			Array.prototype.forEach.call( this.el.querySelectorAll( 'button[data-mode]' ), function ( b ) {
-				b.hidden = ! modes[ b.dataset.mode ];
+			Array.prototype.forEach.call( this.el.querySelectorAll( 'button[data-bbis-mode]' ), function ( b ) {
+				b.hidden = ! modes[ b.dataset.bbisMode ];
 			} );
 			this.q( '.bbis-modes' ).hidden = 1 >= Object.keys( modes ).filter( function ( m ) { return modes[ m ]; } ).length;
-			Array.prototype.forEach.call( this.el.querySelectorAll( '[data-for]' ), function ( n ) {
-				n.hidden = 'photo' === n.dataset.for ? ! self.isPhoto() : ! self.isSolid();
+			Array.prototype.forEach.call( this.el.querySelectorAll( '[data-bbis-for]' ), function ( n ) {
+				n.hidden = 'photo' === n.dataset.bbisFor ? ! self.isPhoto() : ! self.isSolid();
 			} );
 			if ( ! modes[ this.mode ] ) {
 				this.setMode( this.isSolid() ? 'rotate' : 'frame' );
@@ -223,8 +223,8 @@
 					return;
 				}
 				e.preventDefault();
-				if ( btn.dataset.mode ) {
-					self.setMode( btn.dataset.mode );
+				if ( btn.dataset.bbisMode ) {
+					self.setMode( btn.dataset.bbisMode );
 				} else if ( btn.classList.contains( 'bbis-reset-btn' ) ) {
 					self.shape.q = defaultShape().q;
 					self.changed( true );
@@ -338,12 +338,12 @@
 
 		setMode: function ( mode ) {
 			this.mode = mode;
-			Array.prototype.forEach.call( this.el.querySelectorAll( 'button[data-mode]' ), function ( b ) {
-				var on = b.dataset.mode === mode;
+			Array.prototype.forEach.call( this.el.querySelectorAll( 'button[data-bbis-mode]' ), function ( b ) {
+				var on = b.dataset.bbisMode === mode;
 				b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
 				b.setAttribute( 'data-selected', on ? '1' : '0' );
 			} );
-			this.stage.dataset.mode = mode;
+			this.stage.dataset.bbisMode = mode;
 			this.render();
 		},
 
