@@ -249,16 +249,56 @@ class BBIS_Layers {
 	}
 
 	/**
+	 * CSS for a layer's size, offset, rotation and opacity.
+	 *
+	 * @param array $layer Normalised layer.
+	 * @return array Property => value; empty when the layer is untouched.
+	 */
+	public static function props( $layer ) {
+		$parts = array();
+		if ( $layer['x'] || $layer['y'] ) {
+			// translate() percentages refer to the layer box, which is the square.
+			$parts[] = sprintf( 'translate(%s%%, %s%%)', BBIS_Stamps::fmt( $layer['x'] ), BBIS_Stamps::fmt( $layer['y'] ) );
+		}
+		if ( $layer['rotation'] ) {
+			$parts[] = sprintf( 'rotate(%sdeg)', BBIS_Stamps::fmt( $layer['rotation'] ) );
+		}
+		// Text is not scaled: for text, size is the width of the text block.
+		if ( 'text' !== $layer['type'] && 100.0 !== (float) $layer['size'] ) {
+			$parts[] = sprintf( 'scale(%s)', BBIS_Stamps::fmt( $layer['size'] / 100 ) );
+		}
+
+		$props = array();
+		if ( $parts ) {
+			$props['transform'] = implode( ' ', $parts );
+		}
+		if ( 100.0 !== (float) $layer['opacity'] ) {
+			$props['opacity'] = BBIS_Stamps::fmt( $layer['opacity'] / 100 );
+		}
+		return $props;
+	}
+
+	/**
 	 * Renders the layers of a stack, back to front.
 	 *
 	 * @param array[] $layers  Normalised layers.
 	 * @param string  $node_id Beaver Builder node ID, for unique SVG ids.
+	 * @param bool    $inline  Write each layer's position and opacity as a
+	 *                         style attribute. The module writes them to its
+	 *                         CSS file instead; wp-admin previews have none.
 	 * @return string
 	 */
-	public static function render( $layers, $node_id ) {
+	public static function render( $layers, $node_id, $inline = false ) {
 		$html = '';
 		foreach ( $layers as $layer ) {
 			$classes = 'bbis-layer bbis-layer-' . $layer['type'] . ' bbis-layer-' . $layer['index'];
+			$style   = '';
+			if ( $inline ) {
+				foreach ( self::props( $layer ) as $prop => $value ) {
+					$style .= $prop . ':' . $value . ';';
+				}
+				$style = '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '';
+			}
 
 			if ( 'text' === $layer['type'] ) {
 				$inner = '';
@@ -272,7 +312,8 @@ class BBIS_Layers {
 				if ( '' !== $layer['text'] ) {
 					$inner .= '<p class="bbis-text-body">' . nl2br( esc_html( $layer['text'] ) ) . '</p>';
 				}
-				$html .= '<div class="' . esc_attr( $classes ) . '"><div class="bbis-text">' . $inner . '</div></div>';
+				$text_style = $inline ? ' style="width:' . esc_attr( BBIS_Stamps::fmt( $layer['size'] ) ) . '%"' : '';
+				$html      .= '<div class="' . esc_attr( $classes ) . '"' . $style . '><div class="bbis-text"' . $text_style . '>' . $inner . '</div></div>';
 				continue;
 			}
 
@@ -292,7 +333,7 @@ class BBIS_Layers {
 				)
 			);
 			if ( '' !== $svg ) {
-				$html .= '<div class="' . esc_attr( $classes ) . '">' . $svg . '</div>';
+				$html .= '<div class="' . esc_attr( $classes ) . '"' . $style . '>' . $svg . '</div>';
 			}
 		}
 		return $html;
@@ -462,25 +503,41 @@ class BBIS_Layers {
 	 * @return object|null
 	 */
 	public static function legacy_layer( $settings ) {
-		$stamp = BBIS_Stamps::get( isset( $settings->stamp_id ) ? (int) $settings->stamp_id : 0 );
+		$stamp_id = isset( $settings->stamp_id ) ? (int) $settings->stamp_id : 0;
+		$stamp    = BBIS_Stamps::get( $stamp_id );
 		if ( ! $stamp ) {
 			return null;
 		}
 
+		$layer = self::layer_from_stamp( $stamp, get_the_title( $stamp_id ) );
+
+		$layer->show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
+		$layer->edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
+		$layer->edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
+		$layer->alt        = isset( $settings->alt ) ? (string) $settings->alt : '';
+
+		return $layer;
+	}
+
+	/**
+	 * Turns a stamp from the 0.1 library (a photo cut out by a dodecahedron)
+	 * into the settings of one photo layer.
+	 *
+	 * @param array  $stamp Sanitised stamp data (BBIS_Stamps::sanitize()).
+	 * @param string $label Layer label.
+	 * @return object Layer settings, as the layer form stores them.
+	 */
+	public static function layer_from_stamp( $stamp, $label ) {
 		$layer = (object) self::defaults();
 
-		$layer->label      = get_the_title( (int) $settings->stamp_id );
-		$layer->fill       = 'photo';
-		$layer->photo      = (string) $stamp['attachment_id'];
+		$layer->label = (string) $label;
+		$layer->fill  = 'photo';
+		$layer->photo = (string) $stamp['attachment_id'];
 		// Beaver Builder's photo field shows its preview from this companion
 		// setting, which it writes itself when a photo is picked in the UI.
 		$layer->photo_src = (string) wp_get_attachment_image_url( $stamp['attachment_id'], 'full' );
-		$layer->shape      = 'solid';
-		// Shortest round-trip floats (0.31663, not 0.31663000000000002), as
-		// some PHP setups default to 17 significant digits.
-		$precision = ini_get( 'serialize_precision' );
-		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky
-		$layer->stamp = wp_json_encode(
+		$layer->shape     = 'solid';
+		$layer->stamp     = self::json(
 			array(
 				'crop'    => $stamp['crop'],
 				'shape'   => $stamp['shape'],
@@ -488,13 +545,254 @@ class BBIS_Layers {
 				'edges'   => $stamp['edges'],
 			)
 		);
-		ini_set( 'serialize_precision', $precision ); // phpcs:ignore WordPress.PHP.IniSet.Risky
-		$layer->show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
-		$layer->edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
-		$layer->edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
-		$layer->alt        = isset( $settings->alt ) ? (string) $settings->alt : '';
 
 		return $layer;
+	}
+
+	/**
+	 * Cleans one layer's settings for storage in the stack library: only
+	 * the layer form's own settings, as strings (typography as nested
+	 * arrays of strings), and the editor's result re-encoded from its
+	 * sanitised parts.
+	 *
+	 * @param mixed $raw Layer settings (object, array or JSON string).
+	 * @return array|null
+	 */
+	public static function clean( $raw ) {
+		if ( is_string( $raw ) ) {
+			$raw = json_decode( $raw, true );
+		}
+		if ( is_object( $raw ) ) {
+			$raw = json_decode( wp_json_encode( $raw ), true );
+		}
+		if ( ! is_array( $raw ) ) {
+			return null;
+		}
+
+		$out = array();
+		foreach ( self::defaults() as $key => $default ) {
+			$value = isset( $raw[ $key ] ) && is_scalar( $raw[ $key ] ) ? (string) $raw[ $key ] : $default;
+			if ( 'text' === $key ) {
+				$value = sanitize_textarea_field( $value );
+			} elseif ( 'stamp' !== $key ) {
+				$value = sanitize_text_field( $value );
+			}
+			$out[ $key ] = $value;
+		}
+
+		$out['photo']     = $out['photo'] ? (string) absint( $out['photo'] ) : '';
+		$out['photo_src'] = $out['photo'] ? (string) wp_get_attachment_image_url( (int) $out['photo'], 'full' ) : '';
+
+		if ( '' !== $out['stamp'] ) {
+			$parts = BBIS_Stamps::sanitize_parts( json_decode( $out['stamp'], true ) );
+			$keep  = array( 'shape' => $parts['shape'] );
+			if ( $parts['crop'] ) {
+				$keep['crop'] = $parts['crop'];
+			}
+			if ( count( $parts['polygon'] ) >= 3 ) {
+				$keep['polygon'] = $parts['polygon'];
+				$keep['edges']   = $parts['edges'];
+			}
+			$out['stamp'] = self::json( $keep );
+		}
+
+		// Text colours and typography, including the responsive variants.
+		foreach ( $raw as $key => $value ) {
+			if ( ! preg_match( '/^(heading|text)_(color|typography)(_large|_medium|_responsive)?$/', $key ) ) {
+				continue;
+			}
+			$out[ $key ] = is_array( $value ) ? self::clean_tree( $value, 3 ) : sanitize_text_field( (string) $value );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Sanitises a nested array of strings (typography values).
+	 *
+	 * @param array $value Value.
+	 * @param int   $depth Levels left.
+	 * @return array
+	 */
+	private static function clean_tree( $value, $depth ) {
+		$out = array();
+		foreach ( $value as $key => $item ) {
+			$key = sanitize_key( $key );
+			if ( is_array( $item ) ) {
+				if ( $depth > 1 ) {
+					$out[ $key ] = self::clean_tree( $item, $depth - 1 );
+				}
+			} elseif ( is_scalar( $item ) ) {
+				$out[ $key ] = sanitize_text_field( (string) $item );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * JSON with the shortest round-trip floats (0.31663, not
+	 * 0.31663000000000002): some PHP setups default to 17 significant digits.
+	 *
+	 * @param mixed $data Data.
+	 * @return string
+	 */
+	private static function json( $data ) {
+		$precision = ini_get( 'serialize_precision' );
+		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+		$json = wp_json_encode( $data );
+		ini_set( 'serialize_precision', $precision ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+		return (string) $json;
+	}
+
+	/**
+	 * Describes a layer in one sentence, for the library's summary and as an
+	 * automatic label. Examples:
+	 *   Heading "Hello world" in 25px bold Comic Sans MS
+	 *   Colour #1daaff, shaped as a pentagon, 45% opacity
+	 *   photo-25.jpg cut out as a 600x600 square, shaped as a dodecahedron
+	 *
+	 * @param array $layer Normalised layer.
+	 * @return string
+	 */
+	public static function describe( $layer ) {
+		$extra = array();
+		if ( $layer['rotation'] ) {
+			/* translators: %s: rotation in degrees, e.g. "-12" */
+			$extra[] = sprintf( __( 'rotated %s°', 'bb-image-stamper' ), BBIS_Stamps::fmt( $layer['rotation'] ) );
+		}
+		if ( 100.0 !== (float) $layer['opacity'] ) {
+			/* translators: %s: opacity percentage, e.g. "45" */
+			$extra[] = sprintf( __( '%s%% opacity', 'bb-image-stamper' ), BBIS_Stamps::fmt( $layer['opacity'] ) );
+		}
+
+		if ( 'text' === $layer['type'] ) {
+			$parts = array();
+			if ( '' !== $layer['heading'] ) {
+				$style = self::describe_type( $layer['raw'], 'heading' );
+				$parts[] = '' !== $style
+					/* translators: 1: heading text, 2: its style, e.g. "25px bold Comic Sans MS" */
+					? sprintf( __( 'Heading "%1$s" in %2$s', 'bb-image-stamper' ), self::excerpt( $layer['heading'] ), $style )
+					/* translators: %s: heading text */
+					: sprintf( __( 'Heading "%s"', 'bb-image-stamper' ), self::excerpt( $layer['heading'] ) );
+			}
+			if ( '' !== $layer['text'] ) {
+				$style = self::describe_type( $layer['raw'], 'text' );
+				$parts[] = '' !== $style
+					/* translators: 1: start of the paragraph, 2: its style, e.g. "16px Georgia" */
+					? sprintf( __( 'paragraph "%1$s" in %2$s', 'bb-image-stamper' ), self::excerpt( $layer['text'] ), $style )
+					/* translators: %s: start of the paragraph */
+					: sprintf( __( 'paragraph "%s"', 'bb-image-stamper' ), self::excerpt( $layer['text'] ) );
+			}
+			$sentence = implode( ', ', $parts );
+			return ucfirst( implode( ', ', array_merge( array( $sentence ), $extra ) ) );
+		}
+
+		if ( 'photo' === $layer['fill'] ) {
+			$file = wp_basename( (string) get_attached_file( $layer['attachment_id'] ) );
+			$meta = wp_get_attachment_metadata( $layer['attachment_id'] );
+			$side = ! empty( $meta['width'] ) ? (int) round( $layer['crop']['w'] * $meta['width'] ) : 0;
+			$fill = $side
+				/* translators: 1: file name, 2: side of the square crop in pixels */
+				? sprintf( __( '%1$s cut out as a %2$dx%2$d square', 'bb-image-stamper' ), $file, $side )
+				: $file;
+		} else {
+			/* translators: %s: CSS colour, e.g. "#1daaff" or "#1daaff at 45%" */
+			$fill = sprintf( __( 'Colour %s', 'bb-image-stamper' ), self::color_name( $layer['color'] ) );
+		}
+
+		if ( 'solid' === $layer['shape'] ) {
+			$shape = __( 'shaped as a dodecahedron', 'bb-image-stamper' );
+		} elseif ( 'polygon' === $layer['shape'] ) {
+			/* translators: %s: polygon name, e.g. "pentagon" */
+			$shape = sprintf( __( 'shaped as a %s', 'bb-image-stamper' ), self::polygon_name( $layer['sides'] ) );
+		} else {
+			$shape = __( 'as a full square', 'bb-image-stamper' );
+		}
+
+		return implode( ', ', array_merge( array( $fill, $shape ), $extra ) );
+	}
+
+	/**
+	 * Name of a regular polygon.
+	 *
+	 * @param int $sides Number of sides.
+	 * @return string
+	 */
+	public static function polygon_name( $sides ) {
+		$names = array(
+			3  => __( 'triangle', 'bb-image-stamper' ),
+			4  => __( 'diamond', 'bb-image-stamper' ),
+			5  => __( 'pentagon', 'bb-image-stamper' ),
+			6  => __( 'hexagon', 'bb-image-stamper' ),
+			7  => __( 'heptagon', 'bb-image-stamper' ),
+			8  => __( 'octagon', 'bb-image-stamper' ),
+			9  => __( 'nonagon', 'bb-image-stamper' ),
+			10 => __( 'decagon', 'bb-image-stamper' ),
+			11 => __( 'hendecagon', 'bb-image-stamper' ),
+			12 => __( 'dodecagon', 'bb-image-stamper' ),
+		);
+		return isset( $names[ $sides ] ) ? $names[ $sides ] : (string) $sides;
+	}
+
+	/**
+	 * Short style description of a text part, e.g. "25px bold Comic Sans MS".
+	 * Only what was set: an untouched typography field gives "".
+	 *
+	 * @param object $raw  Raw layer settings.
+	 * @param string $part 'heading' or 'text'.
+	 * @return string
+	 */
+	private static function describe_type( $raw, $part ) {
+		$typo = isset( $raw->{ $part . '_typography' } ) ? json_decode( wp_json_encode( $raw->{ $part . '_typography' } ), true ) : array();
+		$out  = array();
+
+		if ( ! empty( $typo['font_size']['length'] ) ) {
+			$out[] = $typo['font_size']['length'] . ( isset( $typo['font_size']['unit'] ) ? $typo['font_size']['unit'] : 'px' );
+		}
+		$weight = isset( $typo['font_weight'] ) ? (string) $typo['font_weight'] : '';
+		if ( in_array( $weight, array( '600', '700', '800', '900', 'bold' ), true ) ) {
+			$out[] = __( 'bold', 'bb-image-stamper' );
+		} elseif ( in_array( $weight, array( '100', '200', '300' ), true ) ) {
+			$out[] = __( 'light', 'bb-image-stamper' );
+		}
+		if ( isset( $typo['font_style'] ) && 'italic' === $typo['font_style'] ) {
+			$out[] = __( 'italic', 'bb-image-stamper' );
+		}
+		if ( ! empty( $typo['font_family'] ) && 'Default' !== $typo['font_family'] ) {
+			$out[] = $typo['font_family'];
+		}
+		$color = self::css_color( isset( $raw->{ $part . '_color' } ) ? $raw->{ $part . '_color' } : '' );
+		if ( '' !== $color ) {
+			$out[] = self::color_name( $color );
+		}
+
+		return sanitize_text_field( implode( ' ', $out ) );
+	}
+
+	/**
+	 * A colour as people write it: lowercase hex, or rgba() with its alpha
+	 * as a percentage.
+	 *
+	 * @param string $color CSS colour from css_color().
+	 * @return string
+	 */
+	private static function color_name( $color ) {
+		if ( preg_match( '/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/i', $color, $m ) ) {
+			$hex = sprintf( '#%02x%02x%02x', min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) );
+			/* translators: 1: hex colour, 2: alpha percentage */
+			return sprintf( __( '%1$s at %2$s%%', 'bb-image-stamper' ), $hex, BBIS_Stamps::fmt( (float) $m[4] * 100 ) );
+		}
+		return strtolower( $color );
+	}
+
+	/**
+	 * First words of a text, for summaries.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function excerpt( $text ) {
+		return wp_trim_words( preg_replace( '/\s+/', ' ', $text ), 8, '…' );
 	}
 
 	/**

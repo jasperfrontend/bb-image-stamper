@@ -1,6 +1,7 @@
 <?php
 /**
- * Admin-ajax endpoints used by the stamp editor inside Beaver Builder.
+ * Admin-ajax endpoints used by the Stack module inside Beaver Builder: the
+ * layer editor's photo, and the stack library.
  *
  * @package BBImageStamper
  */
@@ -18,9 +19,9 @@ class BBIS_Ajax {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_action( 'wp_ajax_bbis_list_stamps', array( __CLASS__, 'list_stamps' ) );
-		add_action( 'wp_ajax_bbis_get_stamp', array( __CLASS__, 'get_stamp' ) );
-		add_action( 'wp_ajax_bbis_save_stamp', array( __CLASS__, 'save_stamp' ) );
+		add_action( 'wp_ajax_bbis_list_stacks', array( __CLASS__, 'list_stacks' ) );
+		add_action( 'wp_ajax_bbis_get_stack', array( __CLASS__, 'get_stack' ) );
+		add_action( 'wp_ajax_bbis_save_stack', array( __CLASS__, 'save_stack' ) );
 		add_action( 'wp_ajax_bbis_editor_image', array( __CLASS__, 'editor_image' ) );
 	}
 
@@ -44,78 +45,64 @@ class BBIS_Ajax {
 	}
 
 	/**
-	 * Lists stamps for the library dropdown.
+	 * Lists the library's stacks.
 	 */
-	public static function list_stamps() {
+	public static function list_stacks() {
 		self::guard();
-
-		$posts = get_posts(
-			array(
-				'post_type'      => BBIS_Stamps::POST_TYPE,
-				'post_status'    => 'publish',
-				'posts_per_page' => 200,
-				'orderby'        => 'modified',
-				'order'          => 'DESC',
-				'no_found_rows'  => true,
-			)
-		);
-
-		$out = array();
-		foreach ( $posts as $post ) {
-			$out[] = array(
-				'id'    => $post->ID,
-				'title' => get_the_title( $post ),
-			);
-		}
-		wp_send_json_success( $out );
+		wp_send_json_success( BBIS_Stacks::all() );
 	}
 
 	/**
-	 * Returns one stamp with what the editor needs to display it.
+	 * Returns one stack's layers, as layer settings for the module.
 	 */
-	public static function get_stamp() {
+	public static function get_stack() {
 		self::guard();
 
-		$id    = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
-		$stamp = BBIS_Stamps::get( $id );
-		$image = $stamp ? BBIS_Stamps::editor_image( $stamp['attachment_id'] ) : null;
-
-		if ( ! $stamp || ! $image ) {
-			wp_send_json_error( array( 'message' => __( 'That stamp or its photo no longer exists.', 'bb-image-stamper' ) ), 404 );
+		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
+		$layers = BBIS_Stacks::get_layers( $id );
+		if ( ! $layers ) {
+			wp_send_json_error( array( 'message' => __( 'That stack no longer exists.', 'bb-image-stamper' ) ), 404 );
 		}
 
 		wp_send_json_success(
 			array(
-				'id'    => $id,
-				'title' => get_the_title( $id ),
-				'stamp' => $stamp,
-				'image' => $image,
+				'id'     => $id,
+				'title'  => get_the_title( $id ),
+				'layers' => $layers,
 			)
 		);
 	}
 
 	/**
-	 * Creates or updates a stamp.
+	 * Creates or updates a stack from the module's layers.
 	 */
-	public static function save_stamp() {
+	public static function save_stack() {
 		self::guard();
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
 		$id    = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-		$json  = isset( $_POST['stamp'] ) ? wp_unslash( $_POST['stamp'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and sanitized by BBIS_Stamps::sanitize().
+		$json  = isset( $_POST['layers'] ) ? wp_unslash( $_POST['layers'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and cleaned per layer by BBIS_Layers::clean().
 		// phpcs:enable
 
 		if ( $id && ! current_user_can( 'edit_post', $id ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to edit this stamp.', 'bb-image-stamper' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to edit this stack.', 'bb-image-stamper' ) ), 403 );
 		}
 
-		$data = json_decode( (string) $json, true );
-		if ( isset( $data['attachment_id'] ) && ! current_user_can( 'read_post', absint( $data['attachment_id'] ) ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to use this photo.', 'bb-image-stamper' ) ), 403 );
+		$layers = json_decode( (string) $json, true );
+		if ( ! is_array( $layers ) ) {
+			wp_send_json_error( array( 'message' => __( 'This stack has no layers to save.', 'bb-image-stamper' ) ), 400 );
+		}
+		foreach ( $layers as $layer ) {
+			if ( is_string( $layer ) ) {
+				$layer = json_decode( $layer, true );
+			}
+			if ( is_array( $layer ) && ! empty( $layer['photo'] ) && ! current_user_can( 'read_post', absint( $layer['photo'] ) ) ) {
+				wp_send_json_error( array( 'message' => __( 'You are not allowed to use this photo.', 'bb-image-stamper' ) ), 403 );
+			}
 		}
 
-		$result = BBIS_Stamps::save( $id, $data, $title );
+		$result = BBIS_Stacks::save( $id, $layers, $title );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
@@ -136,7 +123,7 @@ class BBIS_Ajax {
 			wp_send_json_error( array( 'message' => __( 'Your session expired. Reload the builder and try again.', 'bb-image-stamper' ) ), 403 );
 		}
 		if ( ! current_user_can( 'edit_posts' ) || ! current_user_can( 'upload_files' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to manage stamps.', 'bb-image-stamper' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to manage stacks.', 'bb-image-stamper' ) ), 403 );
 		}
 	}
 }

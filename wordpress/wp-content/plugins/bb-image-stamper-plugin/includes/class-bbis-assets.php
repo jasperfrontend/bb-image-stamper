@@ -66,9 +66,37 @@ class BBIS_Assets {
 					'loading'       => __( 'Loading…', 'bb-image-stamper' ),
 					'requestFailed' => __( 'Something went wrong. Please try again.', 'bb-image-stamper' ),
 					'editorMissing' => __( 'The editor could not load. Reload the builder.', 'bb-image-stamper' ),
+					'saving'        => __( 'Saving…', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'loaded'        => __( 'Loaded "%1$s".', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'saved'         => __( 'Saved "%1$s" to the library.', 'bb-image-stamper' ),
+					/* translators: %1$s: stack name */
+					'updated'       => __( 'Updated "%1$s" in the library.', 'bb-image-stamper' ),
+					'nameMissing'   => __( 'Give the stack a name first.', 'bb-image-stamper' ),
+					/* translators: automatic layer label. 1: shape, e.g. "Pentagon", 2: fill, e.g. "#1daaff" or a file name */
+					'autoLabel'     => __( '%1$s, %2$s', 'bb-image-stamper' ),
+					'shapeSolid'    => __( 'Dodecahedron', 'bb-image-stamper' ),
+					'shapeNone'     => __( 'Full square', 'bb-image-stamper' ),
+					'shapePolygon'  => __( 'Polygon', 'bb-image-stamper' ),
+					'photo'         => __( 'Photo', 'bb-image-stamper' ),
+					'polygons'      => self::polygon_names(),
 				),
 			)
 		);
+	}
+
+	/**
+	 * Polygon names by number of sides, capitalised, for layer labels.
+	 *
+	 * @return array
+	 */
+	private static function polygon_names() {
+		$names = array();
+		for ( $sides = BBIS_Layers::MIN_SIDES; $sides <= BBIS_Layers::MAX_SIDES; $sides++ ) {
+			$names[ $sides ] = ucfirst( BBIS_Layers::polygon_name( $sides ) );
+		}
+		return $names;
 	}
 
 	/**

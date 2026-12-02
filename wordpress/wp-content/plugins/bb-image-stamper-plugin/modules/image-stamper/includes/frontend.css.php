@@ -35,27 +35,7 @@ FLBuilderCSS::responsive_rule(
 
 foreach ( $module->get_layers() as $bbis_layer ) {
 	$bbis_sel   = ".fl-node-$id .bbis-layer-" . $bbis_layer['index'];
-	$bbis_parts = array();
-
-	if ( $bbis_layer['x'] || $bbis_layer['y'] ) {
-		// translate() percentages refer to the layer box, which is the square.
-		$bbis_parts[] = sprintf( 'translate(%s%%, %s%%)', BBIS_Stamps::fmt( $bbis_layer['x'] ), BBIS_Stamps::fmt( $bbis_layer['y'] ) );
-	}
-	if ( $bbis_layer['rotation'] ) {
-		$bbis_parts[] = sprintf( 'rotate(%sdeg)', BBIS_Stamps::fmt( $bbis_layer['rotation'] ) );
-	}
-	// Text is not scaled: for text, size is the width of the text block.
-	if ( 'text' !== $bbis_layer['type'] && 100.0 !== (float) $bbis_layer['size'] ) {
-		$bbis_parts[] = sprintf( 'scale(%s)', BBIS_Stamps::fmt( $bbis_layer['size'] / 100 ) );
-	}
-
-	$bbis_props = array();
-	if ( $bbis_parts ) {
-		$bbis_props['transform'] = implode( ' ', $bbis_parts );
-	}
-	if ( 100.0 !== (float) $bbis_layer['opacity'] ) {
-		$bbis_props['opacity'] = BBIS_Stamps::fmt( $bbis_layer['opacity'] / 100 );
-	}
+	$bbis_props = BBIS_Layers::props( $bbis_layer );
 	if ( $bbis_props ) {
 		FLBuilderCSS::rule(
 			array(

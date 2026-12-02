@@ -99,3 +99,23 @@
 .bbis-editor .bbis-status:empty {
 	display: none;
 }
+
+/* Stack library, in the module's Layers tab. */
+.bbis-library [hidden] {
+	display: none !important;
+}
+.bbis-library-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 8px;
+}
+.bbis-library-select,
+.bbis-library-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+.bbis-library .bbis-status:empty {
+	display: none;
+}

@@ -44,4 +44,203 @@
 			new window.BBISEditor( editorEl );
 		}
 	} );
+
+	var config = window.BBISEditorConfig || { i18n: {} };
+	var t = function ( key ) {
+		return config.i18n[ key ] || key;
+	};
+	var fill = function ( template, values ) {
+		return String( template ).replace( /%(\d)\$s/g, function ( m, n ) {
+			return values[ n - 1 ];
+		} );
+	};
+
+	// Beaver Builder cuts preview texts after 35 characters, at a word end.
+	var short = function ( text ) {
+		text = String( text ).replace( /\s+/g, ' ' );
+		return text.length > 35 ? text.replace( /^(.{35}[^\s]*).*/, '$1' ) + '...' : text;
+	};
+
+	/**
+	 * Short automatic label for a layer without one, shown in the layer
+	 * list: "Pentagon, #1daaff", "Dodecahedron, photo.jpg", "Hello world".
+	 */
+	var autoLabel = function ( layer ) {
+		if ( ! layer ) {
+			return '';
+		}
+		if ( 'text' === layer.type ) {
+			return short( layer.heading || layer.text || '' );
+		}
+		var shape = 'solid' === layer.shape ? t( 'shapeSolid' )
+			: 'none' === layer.shape ? t( 'shapeNone' )
+			: ( config.i18n.polygons || {} )[ layer.sides ] || t( 'shapePolygon' );
+		var what = 'photo' === layer.fill
+			? ( layer.photo_src ? layer.photo_src.split( '/' ).pop() : t( 'photo' ) )
+			: ( layer.fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.fill_color ) ? '#' : '' ) + layer.fill_color : '' );
+		return short( what ? fill( t( 'autoLabel' ), [ shape, what ] ) : shape );
+	};
+
+	var parse = function ( value ) {
+		try {
+			return JSON.parse( String( value ).replace( /&#39;/g, "'" ) );
+		} catch ( e ) {
+			return null;
+		}
+	};
+
+	/**
+	 * The module form: the library (load a stack into the layer list, save
+	 * the list as a stack) and automatic labels in the layer list.
+	 */
+	FLBuilder.registerModuleHelper( 'image-stamper', {
+
+		init: function () {
+			var form = $( 'form.fl-builder-module-settings:visible' ).last();
+			var table = form.find( '#fl-field-layers' );
+			var lib = form.find( '.bbis-library' );
+			var status = lib.find( '.bbis-status' );
+			var select = lib.find( '.bbis-library-select' );
+			var titleInput = lib.find( '.bbis-library-title' );
+			var loadBtn = lib.find( '.bbis-library-load' );
+			var saveBtn = lib.find( '.bbis-library-save' );
+			var updateBtn = lib.find( '.bbis-library-update' );
+			var busy = false;
+
+			var rows = function () {
+				return table.find( '.fl-builder-field-multiple' );
+			};
+			var input = function ( row ) {
+				return $( row ).find( '.fl-form-field-edit' ).siblings( 'input' );
+			};
+
+			var labelRows = function () {
+				rows().each( function () {
+					var preview = $( this ).find( '.fl-form-field-preview-text' );
+					if ( '' === $.trim( preview.text() ) ) {
+						preview.text( autoLabel( parse( input( this ).val() ) ) );
+					}
+				} );
+			};
+			table.on( 'change', 'input', function () {
+				setTimeout( labelRows, 0 );
+			} );
+			labelRows();
+
+			if ( ! lib.length ) {
+				return;
+			}
+
+			var say = function ( text ) {
+				status.text( text || '' );
+			};
+			var request = function ( action, data ) {
+				return $.post( config.ajaxUrl, $.extend( { action: action, nonce: config.nonce }, data ) ).then( function ( res ) {
+					if ( ! res || ! res.success ) {
+						return $.Deferred().reject( res && res.data && res.data.message ).promise();
+					}
+					return res.data;
+				}, function ( xhr ) {
+					var msg = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
+					return $.Deferred().reject( msg ).promise();
+				} );
+			};
+			var fail = function ( message ) {
+				busy = false;
+				say( message || t( 'requestFailed' ) );
+			};
+			var sync = function () {
+				var chosen = select.val();
+				loadBtn.prop( 'disabled', ! chosen || busy );
+				updateBtn.prop( 'hidden', ! chosen );
+			};
+			var refresh = function ( selected ) {
+				return request( 'bbis_list_stacks', {} ).then( function ( stacks ) {
+					select.find( 'option' ).not( ':first' ).remove();
+					$.each( stacks, function ( i, stack ) {
+						$( '<option>' ).val( stack.id ).text( stack.title ).appendTo( select );
+					} );
+					select.val( selected ? String( selected ) : '' );
+					sync();
+				}, fail );
+			};
+
+			select.on( 'change', function () {
+				var option = select.find( 'option:selected' );
+				if ( select.val() ) {
+					titleInput.val( option.text() );
+				}
+				say( '' );
+				sync();
+			} );
+
+			loadBtn.on( 'click', function () {
+				var id = select.val();
+				if ( ! id || busy ) {
+					return;
+				}
+				busy = true;
+				say( t( 'loading' ) );
+				request( 'bbis_get_stack', { id: id } ).then( function ( data ) {
+					var list = rows();
+					var first = list.first();
+					list.not( first ).remove();
+
+					$.each( data.layers, function ( i, layer ) {
+						var row = 0 === i ? first : first.clone();
+						if ( i > 0 ) {
+							row.insertAfter( rows().last() );
+						}
+						input( row ).val( JSON.stringify( layer ) );
+						row.find( '.fl-form-field-preview-text' ).text( layer.label || autoLabel( layer ) );
+					} );
+
+					FLBuilder._initMultipleFields();
+					FLBuilder._renumberFields( table );
+					FLBuilder._updateRepeaterFormState( table );
+					input( rows().last() ).trigger( 'change' );
+
+					busy = false;
+					titleInput.val( data.title );
+					say( fill( t( 'loaded' ), [ data.title ] ) );
+					sync();
+				}, fail );
+			} );
+
+			var save = function ( id ) {
+				var title = $.trim( titleInput.val() );
+				if ( busy ) {
+					return;
+				}
+				if ( ! title ) {
+					say( t( 'nameMissing' ) );
+					titleInput.trigger( 'focus' );
+					return;
+				}
+				var layers = [];
+				rows().each( function () {
+					var layer = parse( input( this ).val() );
+					if ( layer ) {
+						layers.push( layer );
+					}
+				} );
+				busy = true;
+				say( t( 'saving' ) );
+				request( 'bbis_save_stack', { id: id || 0, title: title, layers: JSON.stringify( layers ) } ).then( function ( data ) {
+					busy = false;
+					refresh( data.id );
+					say( fill( id ? t( 'updated' ) : t( 'saved' ), [ data.title ] ) );
+				}, fail );
+			};
+
+			saveBtn.on( 'click', function () {
+				save( 0 );
+			} );
+			updateBtn.on( 'click', function () {
+				save( select.val() );
+			} );
+
+			refresh();
+		}
+	} );
 }( jQuery ) );

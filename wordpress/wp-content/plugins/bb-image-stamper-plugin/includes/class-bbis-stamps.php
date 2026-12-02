@@ -1,10 +1,12 @@
 <?php
 /**
- * Stamp library: a private post type that stores photo + crop + shape data,
- * and the SVG renderer that turns a stamp into markup.
+ * Stamp data: a photo's square crop plus a 3D shape's pose, outline and
+ * edges, all as fractions. Layers store it as the editor's result; 0.1 stored
+ * it as a library item (see BBIS_Stacks, which reads those as one-layer
+ * stacks). Also image helpers shared by the renderer and the editor.
  *
- * A stamp never touches the media library. It references an attachment by ID
- * and stores the square crop and the dodecahedron outline as numbers.
+ * Stamp data never touches the media library. It references an attachment by
+ * ID and stores the crop and outline as numbers.
  *
  * @package BBImageStamper
  */
@@ -12,10 +14,11 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Stamp storage and rendering.
+ * Stamp data and image helpers.
  */
 class BBIS_Stamps {
 
+	/** Post type and meta key of 0.1's library items. */
 	const POST_TYPE = 'bbis_stamp';
 	const META_KEY  = '_bbis_stamp';
 
@@ -25,47 +28,6 @@ class BBIS_Stamps {
 	/** Upper bounds keep stored data small and rendering predictable. */
 	const MAX_POLYGON_POINTS = 32;
 	const MAX_EDGES          = 30;
-
-	/**
-	 * Hooks.
-	 */
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
-		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
-		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'admin_column_content' ), 10, 2 );
-	}
-
-	/**
-	 * Registers the stamp post type. It is not public: stamps only exist
-	 * to be placed with the Stamped Image module.
-	 */
-	public static function register_post_type() {
-		register_post_type(
-			self::POST_TYPE,
-			array(
-				'labels'              => array(
-					'name'          => __( 'Stamps', 'bb-image-stamper' ),
-					'singular_name' => _x( 'Stamp', 'noun: one saved stamp', 'bb-image-stamper' ),
-					'all_items'     => __( 'Stamps', 'bb-image-stamper' ),
-					'edit_item'     => __( 'Edit stamp', 'bb-image-stamper' ),
-					'search_items'  => __( 'Search stamps', 'bb-image-stamper' ),
-					'not_found'     => __( 'No stamps yet. Make one with the Stamped Image module in Beaver Builder.', 'bb-image-stamper' ),
-				),
-				'public'              => false,
-				'show_ui'             => true,
-				'show_in_menu'        => 'upload.php',
-				'show_in_rest'        => false,
-				'exclude_from_search' => true,
-				'publicly_queryable'  => false,
-				'rewrite'             => false,
-				'query_var'           => false,
-				'supports'            => array( 'title' ),
-				'capability_type'     => 'post',
-				'map_meta_cap'        => true,
-				'capabilities'        => array( 'create_posts' => 'do_not_allow' ),
-			)
-		);
-	}
 
 	/**
 	 * Returns a stamp's sanitized data, or null when it is missing or broken.
@@ -79,49 +41,6 @@ class BBIS_Stamps {
 			return null;
 		}
 		return self::sanitize( get_post_meta( $id, self::META_KEY, true ) );
-	}
-
-	/**
-	 * Creates or updates a stamp.
-	 *
-	 * @param int    $id    Existing stamp ID, or 0 to create one.
-	 * @param array  $data  Unsanitized stamp data.
-	 * @param string $title Stamp title.
-	 * @return int|WP_Error Stamp ID.
-	 */
-	public static function save( $id, $data, $title ) {
-		$clean = self::sanitize( $data );
-		if ( ! $clean ) {
-			return new WP_Error( 'bbis_invalid', __( 'The stamp data is incomplete or the photo no longer exists.', 'bb-image-stamper' ) );
-		}
-
-		$title = sanitize_text_field( $title );
-		if ( '' === $title ) {
-			$title = get_the_title( $clean['attachment_id'] );
-		}
-
-		$postarr = array(
-			'post_type'   => self::POST_TYPE,
-			'post_status' => 'publish',
-			'post_title'  => $title,
-		);
-
-		if ( $id ) {
-			if ( self::POST_TYPE !== get_post_type( $id ) ) {
-				return new WP_Error( 'bbis_not_found', __( 'That stamp no longer exists.', 'bb-image-stamper' ) );
-			}
-			$postarr['ID'] = absint( $id );
-			$result        = wp_update_post( $postarr, true );
-		} else {
-			$result = wp_insert_post( $postarr, true );
-		}
-
-		if ( is_wp_error( $result ) ) {
-			return $result;
-		}
-
-		update_post_meta( $result, self::META_KEY, $clean );
-		return (int) $result;
 	}
 
 	/**
@@ -219,30 +138,6 @@ class BBIS_Stamps {
 	}
 
 	/**
-	 * Renders a stamp as an inline SVG: the photo, clipped to the
-	 * dodecahedron outline inside the square crop, plus optional edge lines.
-	 *
-	 * @param array $stamp Sanitized stamp data.
-	 * @param array $args  See BBIS_Layers::svg() for the display arguments
-	 *                     (id, show_edges, edge_color, edge_width, alt, target, class).
-	 * @return string
-	 */
-	public static function render_svg( $stamp, $args = array() ) {
-		return BBIS_Layers::svg(
-			array_merge(
-				$args,
-				array(
-					'outline'       => $stamp['polygon'],
-					'fill'          => 'photo',
-					'attachment_id' => $stamp['attachment_id'],
-					'crop'          => $stamp['crop'],
-					'edges'         => $stamp['edges'],
-				)
-			)
-		);
-	}
-
-	/**
 	 * Picks the smallest image size that still gives the crop enough pixels.
 	 * Only sizes with the same aspect ratio as the original qualify, because
 	 * hard-cropped sizes would shift the stored crop fractions.
@@ -307,49 +202,6 @@ class BBIS_Stamps {
 			'width'  => (int) $meta['width'],
 			'height' => (int) $meta['height'],
 		);
-	}
-
-	/**
-	 * Adds a preview column to the Stamps list in wp-admin.
-	 *
-	 * @param array $columns Columns.
-	 * @return array
-	 */
-	public static function admin_columns( $columns ) {
-		$out = array();
-		foreach ( $columns as $key => $label ) {
-			if ( 'title' === $key ) {
-				$out['bbis_preview'] = __( 'Preview', 'bb-image-stamper' );
-			}
-			$out[ $key ] = $label;
-		}
-		return $out;
-	}
-
-	/**
-	 * Renders the preview column.
-	 *
-	 * @param string $column  Column key.
-	 * @param int    $post_id Stamp ID.
-	 */
-	public static function admin_column_content( $column, $post_id ) {
-		if ( 'bbis_preview' !== $column ) {
-			return;
-		}
-		$stamp = self::get( $post_id );
-		if ( ! $stamp ) {
-			echo '&mdash;';
-			return;
-		}
-		// render_svg escapes every attribute it builds.
-		echo '<div style="width:64px;height:64px">' . self::render_svg( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			$stamp,
-			array(
-				'id'     => 'bbis-admin-' . $post_id,
-				'target' => 128,
-				'alt'    => get_the_title( $post_id ),
-			)
-		) . '</div>';
 	}
 
 	/**

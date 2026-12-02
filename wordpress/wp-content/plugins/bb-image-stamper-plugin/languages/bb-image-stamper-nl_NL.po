@@ -19,239 +19,539 @@ msgstr ""
 msgid "BB Image Stamper"
 msgstr "BB Image Stamper"
 
-#. Description of the plugin
-#: bb-image-stamper.php
-msgid "Layer a 3D dodecahedron over a photo, press Stamp, and place the result with the Stamped Image module in Beaver Builder. The original photo is never modified."
-msgstr "Leg een 3D-dodecaëder over een foto, druk op Stempelen en plaats het resultaat met de module Gestempelde afbeelding in Beaver Builder. De originele foto wordt nooit aangepast."
-
-#: fields/stamp-editor.php:14
-#: includes/class-bbis-assets.php:79
-msgid "The stamp editor could not load. Reload the builder."
-msgstr "De stempel-editor kon niet laden. Laad de builder opnieuw."
-
-#: fields/stamp-editor.php:18
-msgid "Stamp library"
-msgstr "Stempelbibliotheek"
-
-#: fields/stamp-editor.php:19
-#: includes/class-bbis-assets.php:71
+#: includes/class-bbis-assets.php:66
 msgid "Loading…"
 msgstr "Laden…"
 
-#: fields/stamp-editor.php:21
-msgid "Choose photo"
-msgstr "Foto kiezen"
-
-#: fields/stamp-editor.php:25
-msgid "Stamp preview. Drag to adjust; arrow keys work too."
-msgstr "Voorbeeld van de stempel. Sleep om aan te passen; de pijltjestoetsen werken ook."
-
-#: fields/stamp-editor.php:26
-#: includes/class-bbis-assets.php:68
-msgid "Choose a photo to start"
-msgstr "Kies een foto om te beginnen"
-
-#: fields/stamp-editor.php:36
+#: fields/stamp-editor.php:30
 msgid "Drag mode"
 msgstr "Sleepmodus"
 
-#: fields/stamp-editor.php:38
+#: fields/stamp-editor.php:32
 msgid "Frame photo"
 msgstr "Foto kaderen"
 
-#: fields/stamp-editor.php:39
+#: fields/stamp-editor.php:33
 msgid "Rotate shape"
 msgstr "Vorm draaien"
 
-#: fields/stamp-editor.php:40
+#: fields/stamp-editor.php:34
 msgid "Move shape"
 msgstr "Vorm verplaatsen"
 
-#: fields/stamp-editor.php:43
-msgid "Drag on the preview. In Rotate, hold Shift to spin. Use the sliders to zoom the photo and resize the shape."
-msgstr "Sleep in het voorbeeld. Houd bij Draaien Shift ingedrukt om te tollen. Gebruik de schuifregelaars om de foto te zoomen en de vorm te vergroten of verkleinen."
-
-#: fields/stamp-editor.php:46
+#: fields/stamp-editor.php:40
 msgid "Photo zoom"
 msgstr "Fotozoom"
 
-#: fields/stamp-editor.php:50
+#: fields/stamp-editor.php:44
 msgid "Shape size"
 msgstr "Vormgrootte"
 
-#: fields/stamp-editor.php:55
-msgid "Stamp name"
-msgstr "Naam van de stempel"
-
-#: fields/stamp-editor.php:56
+#: fields/stamp-editor.php:49
 msgid "Reset rotation"
 msgstr "Draaiing herstellen"
 
-#: fields/stamp-editor.php:62
-msgctxt "verb: button that saves the photo + shape"
-msgid "Stamp"
-msgstr "Stempelen"
-
-#: fields/stamp-editor.php:63
-msgid "Save as new"
-msgstr "Opslaan als nieuw"
-
-#: includes/class-bbis-ajax.php:64
-msgid "That stamp or its photo no longer exists."
-msgstr "Die stempel of de bijbehorende foto bestaat niet meer."
-
-#: includes/class-bbis-ajax.php:90
-msgid "You are not allowed to edit this stamp."
-msgstr "Je hebt geen toestemming om deze stempel te bewerken."
-
-#: includes/class-bbis-ajax.php:95
+#: includes/class-bbis-ajax.php:101
 msgid "You are not allowed to use this photo."
 msgstr "Je hebt geen toestemming om deze foto te gebruiken."
 
-#: includes/class-bbis-ajax.php:116
+#: includes/class-bbis-ajax.php:123
 msgid "Your session expired. Reload the builder and try again."
 msgstr "Je sessie is verlopen. Laad de builder opnieuw en probeer het nog eens."
 
-#: includes/class-bbis-ajax.php:119
-msgid "You are not allowed to manage stamps."
-msgstr "Je hebt geen toestemming om stempels te beheren."
-
-#: includes/class-bbis-assets.php:66
-msgid "Choose a photo"
-msgstr "Kies een foto"
-
 #: includes/class-bbis-assets.php:67
-msgid "Use this photo"
-msgstr "Deze foto gebruiken"
-
-#. translators: First option in the stamp library dropdown: start a new stamp instead of loading a saved one.
-#: includes/class-bbis-assets.php:70
-msgid "New stamp"
-msgstr "Nieuwe stempel"
-
-#: includes/class-bbis-assets.php:72
-msgid "Stamping…"
-msgstr "Stempelen…"
-
-#: includes/class-bbis-assets.php:73
-msgid "Stamped. Save the module to keep it on this page."
-msgstr "Gestempeld. Sla de module op om hem op deze pagina te bewaren."
-
-#: includes/class-bbis-assets.php:74
-msgid "Unstamped changes"
-msgstr "Niet-gestempelde wijzigingen"
-
-#: includes/class-bbis-assets.php:75
-msgid "Choose a photo first."
-msgstr "Kies eerst een foto."
-
-#: includes/class-bbis-assets.php:76
-msgid "You have unstamped changes. Press Stamp to keep them, or Save again to discard them."
-msgstr "Je hebt niet-gestempelde wijzigingen. Druk op Stempelen om ze te bewaren, of nogmaals op Opslaan om ze te verwerpen."
-
-#: includes/class-bbis-assets.php:77
-msgid "Stamp updates this stamp everywhere it is used. Use “Save as new” to keep the original."
-msgstr "Stempelen werkt deze stempel bij op elke plek waar hij wordt gebruikt. Gebruik “Opslaan als nieuw” om het origineel te behouden."
-
-#: includes/class-bbis-assets.php:78
 msgid "Something went wrong. Please try again."
 msgstr "Er ging iets mis. Probeer het opnieuw."
 
-#: includes/class-bbis-stamps.php:47
-#: includes/class-bbis-stamps.php:49
-msgid "Stamps"
-msgstr "Stempels"
-
-#: includes/class-bbis-stamps.php:48
-#: modules/image-stamper/image-stamper.php:65
-msgctxt "noun: one saved stamp"
-msgid "Stamp"
-msgstr "Stempel"
-
-#: includes/class-bbis-stamps.php:50
-msgid "Edit stamp"
-msgstr "Stempel bewerken"
-
-#: includes/class-bbis-stamps.php:51
-msgid "Search stamps"
-msgstr "Stempels zoeken"
-
-#: includes/class-bbis-stamps.php:52
-msgid "No stamps yet. Make one with the Stamped Image module in Beaver Builder."
-msgstr "Nog geen stempels. Maak er een met de module Gestempelde afbeelding in Beaver Builder."
-
-#: includes/class-bbis-stamps.php:95
-msgid "The stamp data is incomplete or the photo no longer exists."
-msgstr "De stempelgegevens zijn onvolledig of de foto bestaat niet meer."
-
-#: includes/class-bbis-stamps.php:111
-msgid "That stamp no longer exists."
-msgstr "Die stempel bestaat niet meer."
-
-#: includes/class-bbis-stamps.php:367
+#: includes/class-bbis-stacks.php:278
 msgid "Preview"
 msgstr "Voorbeeld"
 
-#: modules/image-stamper/image-stamper.php:25
-msgid "Stamped Image"
-msgstr "Gestempelde afbeelding"
-
-#: modules/image-stamper/image-stamper.php:26
-msgid "A photo cut out in the shape of a 3D dodecahedron."
-msgstr "Een foto uitgesneden in de vorm van een 3D-dodecaëder."
-
-#: modules/image-stamper/image-stamper.php:81
+#: modules/image-stamper/image-stamper.php:145
 msgid "Display"
 msgstr "Weergave"
 
-#: modules/image-stamper/image-stamper.php:84
-msgid "Edge lines"
-msgstr "Randlijnen"
-
-#: modules/image-stamper/image-stamper.php:88
+#: modules/image-stamper/image-stamper.php:284
 msgid "Show 3D edges"
 msgstr "3D-randen tonen"
 
-#: modules/image-stamper/image-stamper.php:91
+#: modules/image-stamper/image-stamper.php:287
 msgid "No"
 msgstr "Nee"
 
-#: modules/image-stamper/image-stamper.php:92
+#: modules/image-stamper/image-stamper.php:288
 msgid "Yes"
 msgstr "Ja"
 
-#: modules/image-stamper/image-stamper.php:101
+#: modules/image-stamper/image-stamper.php:293
 msgid "Edge colour"
 msgstr "Randkleur"
 
-#: modules/image-stamper/image-stamper.php:113
+#: modules/image-stamper/image-stamper.php:300
 msgid "Edge width"
 msgstr "Randdikte"
 
-#: modules/image-stamper/image-stamper.php:126
+#: modules/image-stamper/image-stamper.php:148
 msgid "Layout"
 msgstr "Lay-out"
 
-#: modules/image-stamper/image-stamper.php:130
+#: modules/image-stamper/image-stamper.php:152
 msgid "Max width"
 msgstr "Maximale breedte"
 
-#: modules/image-stamper/image-stamper.php:148
+#: modules/image-stamper/image-stamper.php:166
 msgid "Alignment"
 msgstr "Uitlijning"
 
-#: modules/image-stamper/image-stamper.php:159
+#: modules/image-stamper/image-stamper.php:247
 msgid "Alt text"
 msgstr "Alt-tekst"
 
-#: modules/image-stamper/image-stamper.php:160
+#: modules/image-stamper/image-stamper.php:248
 msgid "Leave empty to use the photo's alt text from the media library."
 msgstr "Laat leeg om de alt-tekst van de foto uit de mediabibliotheek te gebruiken."
-
-#: modules/image-stamper/includes/frontend.php:33
-msgid "Choose a photo, position the dodecahedron and press Stamp."
-msgstr "Kies een foto, plaats de dodecaëder en druk op Stempelen."
 
 #: includes/class-bbis-updater.php:234
 msgid "See the release notes on GitHub."
 msgstr "Bekijk de release notes op GitHub."
+
+#. Description of the plugin
+#: bb-image-stamper.php
+msgid "Stack layers in Beaver Builder: colours and photos cut into polygons or a 3D dodecahedron, and text. Save stacks to a library and reuse them. Original photos are never modified."
+msgstr "Stapel lagen in Beaver Builder: kleuren en foto's uitgesneden als veelhoek of als 3D-dodecaëder, en tekst. Bewaar stapels in een bibliotheek en gebruik ze opnieuw. Originele foto's worden nooit aangepast."
+
+#: fields/stack-library.php:15
+msgid "Stack from the library"
+msgstr "Stapel uit de bibliotheek"
+
+#: fields/stack-library.php:16
+msgid "Choose a stack…"
+msgstr "Kies een stapel…"
+
+#: fields/stack-library.php:18
+msgid "Load"
+msgstr "Laden"
+
+#: fields/stamp-editor.php:15
+#: includes/class-bbis-assets.php:68
+msgid "The editor could not load. Reload the builder."
+msgstr "De editor kon niet laden. Laad de builder opnieuw."
+
+#: fields/stamp-editor.php:19
+msgid "Layer preview. Drag to adjust; arrow keys work too."
+msgstr "Voorbeeld van de laag. Sleep om aan te passen; de pijltjestoetsen werken ook."
+
+#: fields/stamp-editor.php:20
+msgid "Choose a photo under Fill"
+msgstr "Kies een foto onder Vulling"
+
+#: fields/stamp-editor.php:37
+msgid "Drag on the preview. In Rotate, hold Shift to spin. Changes apply right away."
+msgstr "Sleep over het voorbeeld. Houd bij Vorm draaien Shift ingedrukt om rond te draaien. Wijzigingen gelden meteen."
+
+#: includes/class-bbis-ajax.php:37
+#: includes/class-bbis-ajax.php:42
+msgid "That photo no longer exists."
+msgstr "Die foto bestaat niet meer."
+
+#: includes/class-bbis-ajax.php:64
+#: includes/class-bbis-stacks.php:130
+msgid "That stack no longer exists."
+msgstr "Die stapel bestaat niet meer."
+
+#: includes/class-bbis-ajax.php:89
+msgid "You are not allowed to edit this stack."
+msgstr "Je mag deze stapel niet bewerken."
+
+#: includes/class-bbis-ajax.php:94
+#: includes/class-bbis-stacks.php:113
+msgid "This stack has no layers to save."
+msgstr "Deze stapel heeft geen lagen om op te slaan."
+
+#: includes/class-bbis-ajax.php:126
+msgid "You are not allowed to manage stacks."
+msgstr "Je mag geen stapels beheren."
+
+#: includes/class-bbis-assets.php:69
+msgid "Saving…"
+msgstr "Opslaan…"
+
+#. translators: %1$s: stack name
+#: includes/class-bbis-assets.php:71
+#, php-format
+msgid "Loaded \"%1$s\"."
+msgstr "\"%1$s\" geladen."
+
+#. translators: %1$s: stack name
+#: includes/class-bbis-assets.php:73
+#, php-format
+msgid "Saved \"%1$s\" to the library."
+msgstr "\"%1$s\" opgeslagen in de bibliotheek."
+
+#. translators: %1$s: stack name
+#: includes/class-bbis-assets.php:75
+#, php-format
+msgid "Updated \"%1$s\" in the library."
+msgstr "\"%1$s\" bijgewerkt in de bibliotheek."
+
+#: includes/class-bbis-assets.php:76
+msgid "Give the stack a name first."
+msgstr "Geef de stapel eerst een naam."
+
+#. translators: automatic layer label. 1: shape, e.g. "Pentagon", 2: fill, e.g. "#1daaff" or a file name
+#: includes/class-bbis-assets.php:78
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: includes/class-bbis-assets.php:79
+msgid "Dodecahedron"
+msgstr "Dodecaëder"
+
+#: includes/class-bbis-assets.php:80
+msgid "Full square"
+msgstr "Volledig vierkant"
+
+#: includes/class-bbis-assets.php:81
+msgid "Polygon"
+msgstr "Veelhoek"
+
+#: includes/class-bbis-assets.php:82
+#: modules/image-stamper/image-stamper.php:226
+#: modules/image-stamper/image-stamper.php:242
+msgid "Photo"
+msgstr "Foto"
+
+#. translators: %s: rotation in degrees, e.g. "-12"
+#: includes/class-bbis-layers.php:661
+#, php-format
+msgid "rotated %s°"
+msgstr "%s° gedraaid"
+
+#. translators: %s: opacity percentage, e.g. "45"
+#: includes/class-bbis-layers.php:665
+#, php-format
+msgid "%s%% opacity"
+msgstr "%s%% dekking"
+
+#. translators: 1: heading text, 2: its style, e.g. "25px bold Comic Sans MS"
+#: includes/class-bbis-layers.php:674
+#, php-format
+msgid "Heading \"%1$s\" in %2$s"
+msgstr "Kop \"%1$s\" in %2$s"
+
+#. translators: %s: heading text
+#: includes/class-bbis-layers.php:676
+#, php-format
+msgid "Heading \"%s\""
+msgstr "Kop \"%s\""
+
+#. translators: 1: start of the paragraph, 2: its style, e.g. "16px Georgia"
+#: includes/class-bbis-layers.php:682
+#, php-format
+msgid "paragraph \"%1$s\" in %2$s"
+msgstr "alinea \"%1$s\" in %2$s"
+
+#. translators: %s: start of the paragraph
+#: includes/class-bbis-layers.php:684
+#, php-format
+msgid "paragraph \"%s\""
+msgstr "alinea \"%s\""
+
+#. translators: 1: file name, 2: side of the square crop in pixels
+#: includes/class-bbis-layers.php:696
+#, php-format
+msgid "%1$s cut out as a %2$dx%2$d square"
+msgstr "%1$s uitgesneden als vierkant van %2$dx%2$d"
+
+#. translators: %s: CSS colour, e.g. "#1daaff" or "#1daaff at 45%"
+#: includes/class-bbis-layers.php:700
+#, php-format
+msgid "Colour %s"
+msgstr "Kleur %s"
+
+#: includes/class-bbis-layers.php:704
+msgid "shaped as a dodecahedron"
+msgstr "in de vorm van een dodecaëder"
+
+#. translators: %s: polygon name, e.g. "pentagon"
+#: includes/class-bbis-layers.php:707
+#, php-format
+msgid "shaped as a %s"
+msgstr "in de vorm van een %s"
+
+#: includes/class-bbis-layers.php:709
+msgid "as a full square"
+msgstr "als volledig vierkant"
+
+#: includes/class-bbis-layers.php:723
+msgid "triangle"
+msgstr "driehoek"
+
+#: includes/class-bbis-layers.php:724
+msgid "diamond"
+msgstr "ruit"
+
+#: includes/class-bbis-layers.php:725
+msgid "pentagon"
+msgstr "vijfhoek"
+
+#: includes/class-bbis-layers.php:726
+msgid "hexagon"
+msgstr "zeshoek"
+
+#: includes/class-bbis-layers.php:727
+msgid "heptagon"
+msgstr "zevenhoek"
+
+#: includes/class-bbis-layers.php:728
+msgid "octagon"
+msgstr "achthoek"
+
+#: includes/class-bbis-layers.php:729
+msgid "nonagon"
+msgstr "negenhoek"
+
+#: includes/class-bbis-layers.php:730
+msgid "decagon"
+msgstr "tienhoek"
+
+#: includes/class-bbis-layers.php:731
+msgid "hendecagon"
+msgstr "elfhoek"
+
+#: includes/class-bbis-layers.php:732
+msgid "dodecagon"
+msgstr "twaalfhoek"
+
+#: includes/class-bbis-layers.php:754
+msgid "bold"
+msgstr "vet"
+
+#: includes/class-bbis-layers.php:756
+msgid "light"
+msgstr "dun"
+
+#: includes/class-bbis-layers.php:759
+msgid "italic"
+msgstr "cursief"
+
+#. translators: 1: hex colour, 2: alpha percentage
+#: includes/class-bbis-layers.php:783
+#, php-format
+msgid "%1$s at %2$s%%"
+msgstr "%1$s op %2$s%%"
+
+#: includes/class-bbis-stacks.php:43
+#: includes/class-bbis-stacks.php:45
+msgid "Stacks"
+msgstr "Stapels"
+
+#: includes/class-bbis-stacks.php:44
+msgctxt "noun: one saved stack of layers"
+msgid "Stack"
+msgstr "Stapel"
+
+#: includes/class-bbis-stacks.php:46
+msgid "Edit stack"
+msgstr "Stapel bewerken"
+
+#: includes/class-bbis-stacks.php:47
+msgid "Search stacks"
+msgstr "Stapels zoeken"
+
+#: includes/class-bbis-stacks.php:48
+msgid "No stacks yet. Save one from the Stack module in Beaver Builder."
+msgstr "Nog geen stapels. Sla er een op vanuit de module Stapel in Beaver Builder."
+
+#: includes/class-bbis-stacks.php:118
+msgid "Untitled stack"
+msgstr "Naamloze stapel"
+
+#: includes/class-bbis-stacks.php:210
+#: includes/class-bbis-stacks.php:282
+#: modules/image-stamper/image-stamper.php:116
+msgid "Layers"
+msgstr "Lagen"
+
+#: includes/class-bbis-stacks.php:221
+msgid "This stack has no layers that can be shown. A photo it used may have been deleted."
+msgstr "Deze stapel heeft geen lagen die getoond kunnen worden. Misschien is een foto die erin zat verwijderd."
+
+#: includes/class-bbis-stacks.php:233
+msgid "To change this stack, load it into a Stack module in Beaver Builder, edit it there and save it to the library again."
+msgstr "Om deze stapel te wijzigen laad je hem in een module Stapel in Beaver Builder, pas je hem daar aan en sla je hem opnieuw op in de bibliotheek."
+
+#: includes/class-bbis-stacks.php:247
+msgid "Only layer"
+msgstr "Enige laag"
+
+#: includes/class-bbis-stacks.php:249
+msgid "Top layer"
+msgstr "Bovenste laag"
+
+#: includes/class-bbis-stacks.php:251
+msgid "Bottom layer"
+msgstr "Onderste laag"
+
+#. translators: %d: layer number, counted from the top
+#: includes/class-bbis-stacks.php:254
+#, php-format
+msgid "Layer %d"
+msgstr "Laag %d"
+
+#: modules/image-stamper/image-stamper.php:28
+msgid "Stack"
+msgstr "Stapel"
+
+#: modules/image-stamper/image-stamper.php:29
+msgid "Stacked layers in a square: colours and photos cut into shapes, and text."
+msgstr "Gestapelde lagen in een vierkant: kleuren en foto's uitgesneden in vormen, en tekst."
+
+#: modules/image-stamper/image-stamper.php:120
+msgid "The first layer is at the back, the last one in front. Drag layers to restack them."
+msgstr "De eerste laag ligt achteraan, de laatste vooraan. Sleep lagen om de volgorde te wijzigen."
+
+#: modules/image-stamper/image-stamper.php:124
+#: modules/image-stamper/image-stamper.php:185
+#: modules/image-stamper/image-stamper.php:188
+msgid "Layer"
+msgstr "Laag"
+
+#: modules/image-stamper/image-stamper.php:133
+msgid "Library"
+msgstr "Bibliotheek"
+
+#: modules/image-stamper/image-stamper.php:195
+msgid "Type"
+msgstr "Soort"
+
+#: modules/image-stamper/image-stamper.php:198
+#: modules/image-stamper/image-stamper.php:253
+#: modules/image-stamper/image-stamper.php:257
+msgid "Shape"
+msgstr "Vorm"
+
+#: modules/image-stamper/image-stamper.php:199
+#: modules/image-stamper/image-stamper.php:308
+msgid "Text"
+msgstr "Tekst"
+
+#: modules/image-stamper/image-stamper.php:211
+msgid "Label"
+msgstr "Label"
+
+#: modules/image-stamper/image-stamper.php:212
+msgid "For example: back pentagon, coral"
+msgstr "Bijvoorbeeld: achterste vijfhoek, koraal"
+
+#: modules/image-stamper/image-stamper.php:213
+msgid "Only shown in the layer list."
+msgstr "Alleen zichtbaar in de lijst met lagen."
+
+#: modules/image-stamper/image-stamper.php:218
+#: modules/image-stamper/image-stamper.php:222
+msgid "Fill"
+msgstr "Vulling"
+
+#: modules/image-stamper/image-stamper.php:225
+#: modules/image-stamper/image-stamper.php:235
+#: modules/image-stamper/image-stamper.php:385
+#: modules/image-stamper/image-stamper.php:401
+msgid "Colour"
+msgstr "Kleur"
+
+#: modules/image-stamper/image-stamper.php:260
+msgid "Flat polygon"
+msgstr "Platte veelhoek"
+
+#: modules/image-stamper/image-stamper.php:261
+msgid "Dodecahedron (3D)"
+msgstr "Dodecaëder (3D)"
+
+#: modules/image-stamper/image-stamper.php:262
+msgid "None (full square)"
+msgstr "Geen (volledig vierkant)"
+
+#: modules/image-stamper/image-stamper.php:273
+msgid "Number of sides"
+msgstr "Aantal zijden"
+
+#: modules/image-stamper/image-stamper.php:312
+#: modules/image-stamper/image-stamper.php:381
+msgid "Heading"
+msgstr "Kop"
+
+#: modules/image-stamper/image-stamper.php:313
+msgid "Leave empty for no heading. It takes no space then."
+msgstr "Laat leeg voor geen kop. Die neemt dan geen ruimte in."
+
+#: modules/image-stamper/image-stamper.php:317
+msgid "Heading tag"
+msgstr "Kop-tag"
+
+#: modules/image-stamper/image-stamper.php:323
+#: modules/image-stamper/image-stamper.php:397
+msgid "Paragraph"
+msgstr "Alinea"
+
+#: modules/image-stamper/image-stamper.php:325
+msgid "Leave empty for no paragraph. It takes no space then."
+msgstr "Laat leeg voor geen alinea. Die neemt dan geen ruimte in."
+
+#: modules/image-stamper/image-stamper.php:332
+msgid "Position"
+msgstr "Positie"
+
+#: modules/image-stamper/image-stamper.php:336
+msgid "Offsets and size are percentages of the square. For text, size is the width of the text block."
+msgstr "Verschuiving en grootte zijn percentages van het vierkant. Voor tekst is de grootte de breedte van het tekstblok."
+
+#: modules/image-stamper/image-stamper.php:340
+msgid "Size"
+msgstr "Grootte"
+
+#: modules/image-stamper/image-stamper.php:347
+msgid "Horizontal offset"
+msgstr "Horizontale verschuiving"
+
+#: modules/image-stamper/image-stamper.php:354
+msgid "Vertical offset"
+msgstr "Verticale verschuiving"
+
+#: modules/image-stamper/image-stamper.php:361
+msgid "Rotation"
+msgstr "Draaiing"
+
+#: modules/image-stamper/image-stamper.php:368
+msgid "Opacity"
+msgstr "Dekking"
+
+#: modules/image-stamper/image-stamper.php:378
+msgid "Text style"
+msgstr "Tekststijl"
+
+#: modules/image-stamper/image-stamper.php:391
+#: modules/image-stamper/image-stamper.php:407
+msgid "Typography"
+msgstr "Typografie"
+
+#: modules/image-stamper/includes/frontend.php:26
+msgid "Add a layer: a colour or a photo cut into a shape, or text."
+msgstr "Voeg een laag toe: een kleur of een foto uitgesneden in een vorm, of tekst."
+
+#: fields/stack-library.php:20
+msgid "Loading replaces this module's layers. Cancel these settings to undo it."
+msgstr "Laden vervangt de lagen van deze module. Annuleer deze instellingen om dat ongedaan te maken."
+
+#: fields/stack-library.php:23
+msgid "Name of the stack"
+msgstr "Naam van de stapel"
+
+#: fields/stack-library.php:26
+msgid "Save as new stack"
+msgstr "Opslaan als nieuwe stapel"
+
+#: fields/stack-library.php:27
+msgid "Update chosen stack"
+msgstr "Gekozen stapel bijwerken"

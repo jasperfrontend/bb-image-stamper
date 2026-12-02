@@ -129,6 +129,16 @@ FLBuilder::register_module(
 						),
 					),
 				),
+				'library' => array(
+					'title'     => __( 'Library', 'bb-image-stamper' ),
+					'collapsed' => true,
+					'fields'    => array(
+						'library' => array(
+							'type'  => 'bbis-stack-library',
+							'label' => '',
+						),
+					),
+				),
 			),
 		),
 		'display' => array(
