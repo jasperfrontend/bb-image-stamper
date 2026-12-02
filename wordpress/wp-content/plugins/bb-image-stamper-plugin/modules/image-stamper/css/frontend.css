@@ -1,0 +1,24 @@
+.bbis-stamp-module {
+	text-align: center;
+}
+
+.bbis-stamp-wrap {
+	display: inline-block;
+	width: 100%;
+	vertical-align: top;
+}
+
+.bbis-stamp {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.bbis-stamp-placeholder {
+	padding: 2em 1em;
+	border: 1px dashed currentColor;
+	opacity: 0.6;
+	font-size: 0.875em;
+	text-align: center;
+}

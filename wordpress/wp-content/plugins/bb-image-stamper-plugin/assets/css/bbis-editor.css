@@ -1,0 +1,103 @@
+/*
+ * Stamp editor, shown inside Beaver Builder's module settings panel.
+ *
+ * Layout only. Colours, buttons, the mode switch (BB's button-group markup),
+ * descriptions (.fl-field-description) and errors (.error) come from Beaver
+ * Builder's own stylesheet and variables, so light and dark UI both work.
+ */
+
+.bbis-editor {
+	--bbis-stage-size: 320px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.bbis-editor > * {
+	min-width: 0;
+}
+
+.bbis-editor .bbis-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.bbis-editor .bbis-library-select,
+.bbis-editor .bbis-title {
+	flex: 1 1 160px;
+	min-width: 0;
+}
+
+/* Fixed-size square: widening the panel must not push the controls down. */
+.bbis-stage {
+	position: relative;
+	width: min( 100%, var( --bbis-stage-size ) );
+	aspect-ratio: 1 / 1;
+	margin-inline: auto;
+	border-radius: var( --fl-builder-radius );
+	overflow: hidden;
+	background: var( --fl-builder-platter-bg-color );
+	box-shadow: var( --fl-builder-input-shadow );
+}
+
+/* Absolutely positioned so the canvas's pixel size never feeds back into the
+   stage's width; the stage is sized by the rule above alone. */
+.bbis-stage .bbis-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	touch-action: none;
+	cursor: grab;
+}
+
+.bbis-stage .bbis-canvas:focus-visible {
+	outline: none;
+	box-shadow: var( --fl-builder-focus-shadow );
+}
+
+.bbis-stage .bbis-canvas.is-dragging {
+	cursor: grabbing;
+}
+
+.bbis-stage[data-mode="move"] .bbis-canvas {
+	cursor: move;
+}
+
+.bbis-stage .bbis-empty {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.bbis-stage.has-image .bbis-empty {
+	display: none;
+}
+
+.bbis-editor .bbis-slider {
+	display: grid;
+	grid-template-columns: 90px 1fr;
+	align-items: center;
+	gap: 8px;
+}
+
+.bbis-editor .bbis-slider input[type="range"] {
+	width: 100%;
+}
+
+.bbis-editor .bbis-hint,
+.bbis-editor .bbis-notice {
+	margin: 0;
+}
+
+.bbis-editor .bbis-status {
+	min-height: 1.4em;
+}

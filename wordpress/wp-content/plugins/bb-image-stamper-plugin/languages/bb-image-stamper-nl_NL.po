@@ -1,0 +1,253 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: BB Image Stamper 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Dutch\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-02T15:58:22+00:00\n"
+"PO-Revision-Date: 2026-12-02T17:00:00+01:00\n"
+"Language: nl_NL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: bb-image-stamper\n"
+
+#. Plugin Name of the plugin
+#: bb-image-stamper.php
+msgid "BB Image Stamper"
+msgstr "BB Image Stamper"
+
+#. Description of the plugin
+#: bb-image-stamper.php
+msgid "Layer a 3D dodecahedron over a photo, press Stamp, and place the result with the Stamped Image module in Beaver Builder. The original photo is never modified."
+msgstr "Leg een 3D-dodecaëder over een foto, druk op Stempelen en plaats het resultaat met de module Gestempelde afbeelding in Beaver Builder. De originele foto wordt nooit aangepast."
+
+#: fields/stamp-editor.php:14
+#: includes/class-bbis-assets.php:79
+msgid "The stamp editor could not load. Reload the builder."
+msgstr "De stempel-editor kon niet laden. Laad de builder opnieuw."
+
+#: fields/stamp-editor.php:18
+msgid "Stamp library"
+msgstr "Stempelbibliotheek"
+
+#: fields/stamp-editor.php:19
+#: includes/class-bbis-assets.php:71
+msgid "Loading…"
+msgstr "Laden…"
+
+#: fields/stamp-editor.php:21
+msgid "Choose photo"
+msgstr "Foto kiezen"
+
+#: fields/stamp-editor.php:25
+msgid "Stamp preview. Drag to adjust; arrow keys work too."
+msgstr "Voorbeeld van de stempel. Sleep om aan te passen; de pijltjestoetsen werken ook."
+
+#: fields/stamp-editor.php:26
+#: includes/class-bbis-assets.php:68
+msgid "Choose a photo to start"
+msgstr "Kies een foto om te beginnen"
+
+#: fields/stamp-editor.php:36
+msgid "Drag mode"
+msgstr "Sleepmodus"
+
+#: fields/stamp-editor.php:38
+msgid "Frame photo"
+msgstr "Foto kaderen"
+
+#: fields/stamp-editor.php:39
+msgid "Rotate shape"
+msgstr "Vorm draaien"
+
+#: fields/stamp-editor.php:40
+msgid "Move shape"
+msgstr "Vorm verplaatsen"
+
+#: fields/stamp-editor.php:43
+msgid "Drag on the preview. In Rotate, hold Shift to spin. Use the sliders to zoom the photo and resize the shape."
+msgstr "Sleep in het voorbeeld. Houd bij Draaien Shift ingedrukt om te tollen. Gebruik de schuifregelaars om de foto te zoomen en de vorm te vergroten of verkleinen."
+
+#: fields/stamp-editor.php:46
+msgid "Photo zoom"
+msgstr "Fotozoom"
+
+#: fields/stamp-editor.php:50
+msgid "Shape size"
+msgstr "Vormgrootte"
+
+#: fields/stamp-editor.php:55
+msgid "Stamp name"
+msgstr "Naam van de stempel"
+
+#: fields/stamp-editor.php:56
+msgid "Reset rotation"
+msgstr "Draaiing herstellen"
+
+#: fields/stamp-editor.php:62
+msgctxt "verb: button that saves the photo + shape"
+msgid "Stamp"
+msgstr "Stempelen"
+
+#: fields/stamp-editor.php:63
+msgid "Save as new"
+msgstr "Opslaan als nieuw"
+
+#: includes/class-bbis-ajax.php:64
+msgid "That stamp or its photo no longer exists."
+msgstr "Die stempel of de bijbehorende foto bestaat niet meer."
+
+#: includes/class-bbis-ajax.php:90
+msgid "You are not allowed to edit this stamp."
+msgstr "Je hebt geen toestemming om deze stempel te bewerken."
+
+#: includes/class-bbis-ajax.php:95
+msgid "You are not allowed to use this photo."
+msgstr "Je hebt geen toestemming om deze foto te gebruiken."
+
+#: includes/class-bbis-ajax.php:116
+msgid "Your session expired. Reload the builder and try again."
+msgstr "Je sessie is verlopen. Laad de builder opnieuw en probeer het nog eens."
+
+#: includes/class-bbis-ajax.php:119
+msgid "You are not allowed to manage stamps."
+msgstr "Je hebt geen toestemming om stempels te beheren."
+
+#: includes/class-bbis-assets.php:66
+msgid "Choose a photo"
+msgstr "Kies een foto"
+
+#: includes/class-bbis-assets.php:67
+msgid "Use this photo"
+msgstr "Deze foto gebruiken"
+
+#. translators: First option in the stamp library dropdown: start a new stamp instead of loading a saved one.
+#: includes/class-bbis-assets.php:70
+msgid "New stamp"
+msgstr "Nieuwe stempel"
+
+#: includes/class-bbis-assets.php:72
+msgid "Stamping…"
+msgstr "Stempelen…"
+
+#: includes/class-bbis-assets.php:73
+msgid "Stamped. Save the module to keep it on this page."
+msgstr "Gestempeld. Sla de module op om hem op deze pagina te bewaren."
+
+#: includes/class-bbis-assets.php:74
+msgid "Unstamped changes"
+msgstr "Niet-gestempelde wijzigingen"
+
+#: includes/class-bbis-assets.php:75
+msgid "Choose a photo first."
+msgstr "Kies eerst een foto."
+
+#: includes/class-bbis-assets.php:76
+msgid "You have unstamped changes. Press Stamp to keep them, or Save again to discard them."
+msgstr "Je hebt niet-gestempelde wijzigingen. Druk op Stempelen om ze te bewaren, of nogmaals op Opslaan om ze te verwerpen."
+
+#: includes/class-bbis-assets.php:77
+msgid "Stamp updates this stamp everywhere it is used. Use “Save as new” to keep the original."
+msgstr "Stempelen werkt deze stempel bij op elke plek waar hij wordt gebruikt. Gebruik “Opslaan als nieuw” om het origineel te behouden."
+
+#: includes/class-bbis-assets.php:78
+msgid "Something went wrong. Please try again."
+msgstr "Er ging iets mis. Probeer het opnieuw."
+
+#: includes/class-bbis-stamps.php:47
+#: includes/class-bbis-stamps.php:49
+msgid "Stamps"
+msgstr "Stempels"
+
+#: includes/class-bbis-stamps.php:48
+#: modules/image-stamper/image-stamper.php:65
+msgctxt "noun: one saved stamp"
+msgid "Stamp"
+msgstr "Stempel"
+
+#: includes/class-bbis-stamps.php:50
+msgid "Edit stamp"
+msgstr "Stempel bewerken"
+
+#: includes/class-bbis-stamps.php:51
+msgid "Search stamps"
+msgstr "Stempels zoeken"
+
+#: includes/class-bbis-stamps.php:52
+msgid "No stamps yet. Make one with the Stamped Image module in Beaver Builder."
+msgstr "Nog geen stempels. Maak er een met de module Gestempelde afbeelding in Beaver Builder."
+
+#: includes/class-bbis-stamps.php:95
+msgid "The stamp data is incomplete or the photo no longer exists."
+msgstr "De stempelgegevens zijn onvolledig of de foto bestaat niet meer."
+
+#: includes/class-bbis-stamps.php:111
+msgid "That stamp no longer exists."
+msgstr "Die stempel bestaat niet meer."
+
+#: includes/class-bbis-stamps.php:367
+msgid "Preview"
+msgstr "Voorbeeld"
+
+#: modules/image-stamper/image-stamper.php:25
+msgid "Stamped Image"
+msgstr "Gestempelde afbeelding"
+
+#: modules/image-stamper/image-stamper.php:26
+msgid "A photo cut out in the shape of a 3D dodecahedron."
+msgstr "Een foto uitgesneden in de vorm van een 3D-dodecaëder."
+
+#: modules/image-stamper/image-stamper.php:81
+msgid "Display"
+msgstr "Weergave"
+
+#: modules/image-stamper/image-stamper.php:84
+msgid "Edge lines"
+msgstr "Randlijnen"
+
+#: modules/image-stamper/image-stamper.php:88
+msgid "Show 3D edges"
+msgstr "3D-randen tonen"
+
+#: modules/image-stamper/image-stamper.php:91
+msgid "No"
+msgstr "Nee"
+
+#: modules/image-stamper/image-stamper.php:92
+msgid "Yes"
+msgstr "Ja"
+
+#: modules/image-stamper/image-stamper.php:101
+msgid "Edge colour"
+msgstr "Randkleur"
+
+#: modules/image-stamper/image-stamper.php:113
+msgid "Edge width"
+msgstr "Randdikte"
+
+#: modules/image-stamper/image-stamper.php:126
+msgid "Layout"
+msgstr "Lay-out"
+
+#: modules/image-stamper/image-stamper.php:130
+msgid "Max width"
+msgstr "Maximale breedte"
+
+#: modules/image-stamper/image-stamper.php:148
+msgid "Alignment"
+msgstr "Uitlijning"
+
+#: modules/image-stamper/image-stamper.php:159
+msgid "Alt text"
+msgstr "Alt-tekst"
+
+#: modules/image-stamper/image-stamper.php:160
+msgid "Leave empty to use the photo's alt text from the media library."
+msgstr "Laat leeg om de alt-tekst van de foto uit de mediabibliotheek te gebruiken."
+
+#: modules/image-stamper/includes/frontend.php:33
+msgid "Choose a photo, position the dodecahedron and press Stamp."
+msgstr "Kies een foto, plaats de dodecaëder en druk op Stempelen."
