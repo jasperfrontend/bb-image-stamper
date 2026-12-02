@@ -54,6 +54,7 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 			if ( $layer ) {
 				$settings->layers = array( $layer );
 			}
+			BBIS_Debug::log( 'migrated 0.1 stamp ' . $settings->stamp_id . ' to layers', array( 'ok' => (bool) $layer ) );
 		}
 		return $settings;
 	}

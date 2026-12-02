@@ -12,10 +12,18 @@
 	 *   - the editor: shape layers with a photo, or with a 3D shape;
 	 *   - the edge-line fields: shape layers with a 3D shape.
 	 */
+	// Debug logging (BBIS_Debug); does nothing unless it is on.
+	var dbg = function ( msg, data ) {
+		if ( window.BBISDebug ) {
+			window.BBISDebug.log( 'bbis', msg, data );
+		}
+	};
+
 	FLBuilder.registerModuleHelper( 'bbis_layer', {
 
 		init: function () {
 			var form = $( '.fl-builder-settings:visible' ).last();
+			dbg( 'layer form opened', { type: form.find( 'select[name="type"]' ).val(), forms: $( '.fl-builder-settings:visible' ).length } );
 			var editorEl = form.find( '.bbis-editor' ).get( 0 );
 			var val = function ( name ) {
 				return form.find( 'select[name="' + name + '"]' ).val();
@@ -97,6 +105,7 @@
 
 		init: function () {
 			var form = $( 'form.fl-builder-module-settings:visible' ).last();
+			dbg( 'Stack settings opened', { node: form.attr( 'data-node' ), layers: form.find( '#fl-field-layers .fl-builder-field-multiple' ).length } );
 			var table = form.find( '#fl-field-layers' );
 			var lib = form.find( '.bbis-library' );
 			var status = lib.find( '.bbis-status' );
@@ -135,6 +144,7 @@
 				status.text( text || '' );
 			};
 			var request = function ( action, data ) {
+				dbg( 'library request ' + action, data );
 				return $.post( config.ajaxUrl, $.extend( { action: action, nonce: config.nonce }, data ) ).then( function ( res ) {
 					if ( ! res || ! res.success ) {
 						return $.Deferred().reject( res && res.data && res.data.message ).promise();

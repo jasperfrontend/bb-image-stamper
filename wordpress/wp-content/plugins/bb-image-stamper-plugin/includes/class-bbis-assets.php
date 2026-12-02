@@ -43,6 +43,12 @@ class BBIS_Assets {
 	public static function enqueue_editor() {
 		wp_enqueue_media();
 
+		// Debug logging (BBIS_Debug), in the head so it is there before
+		// Beaver Builder starts. It loads in both builder windows.
+		if ( BBIS_Debug::enabled() && ! wp_script_is( 'bbis-debug', 'enqueued' ) ) {
+			wp_enqueue_script( 'bbis-debug', BBIS_URL . 'assets/js/bbis-debug.js', array(), self::ver( 'assets/js/bbis-debug.js' ), false );
+		}
+
 		// Both hooks can fire in the same request (BB's top-level UI clears the
 		// queue and asks again), so only attach the config once.
 		if ( wp_script_is( 'bbis-editor', 'registered' ) ) {

@@ -214,6 +214,19 @@ Things worth knowing about this setup:
 - `WP_DEBUG` and `WP_DEBUG_LOG` are on in the local `wp-config.php`. Notices go to `local/app/public/wp-content/debug.log`.
 - Asset URLs carry the file's modification time in their version, so edited scripts and styles are never served from cache.
 
+### Debug logging
+
+Off by default. To turn it on, add this to the theme's `functions.php` (or `define( 'BBIS_DEBUG', true );` to `wp-config.php`):
+
+```php
+add_filter( 'fl_is_debug', '__return_true' ); // Beaver Builder's unminified scripts
+add_filter( 'bbis_debug', '__return_true' );  // this plugin's logging
+```
+
+The builder then logs to the browser console, in both of its windows: every Beaver Builder request (aborts included), every hook, every step of each layout render, and a watcher that reports modules that vanish from the layout or show up twice. `BBISDebug.dump()` prints the last 400 lines, `BBISDebug.state()` the render queue.
+
+PHP logs every builder request (action, node, time, peak memory, fatal errors, and which modules the returned HTML contains) to the PHP error log, which is `wp-content/debug.log` when `WP_DEBUG_LOG` is on. Lines start with `[bbis <id>]`; the console shows the same id as `php=<id>`.
+
 ### Tests and checks
 
 Run these from the plugin folder.
