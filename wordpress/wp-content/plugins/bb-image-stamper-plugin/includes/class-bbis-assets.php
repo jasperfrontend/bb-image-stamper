@@ -1,6 +1,6 @@
 <?php
 /**
- * Loads the stamp editor into the builder.
+ * Loads the layer editor into the builder.
  *
  * Since Beaver Builder 2.9 the settings panel lives in the top-level window
  * while the layout renders in an iframe. Module settings.js files run in the
@@ -53,7 +53,7 @@ class BBIS_Assets {
 		}
 
 		wp_enqueue_script( 'bbis-geometry', BBIS_URL . 'assets/js/bbis-geometry.js', array(), self::ver( 'assets/js/bbis-geometry.js' ), true );
-		wp_enqueue_script( 'bbis-editor', BBIS_URL . 'assets/js/bbis-editor.js', array( 'bbis-geometry', 'media-editor' ), self::ver( 'assets/js/bbis-editor.js' ), true );
+		wp_enqueue_script( 'bbis-editor', BBIS_URL . 'assets/js/bbis-editor.js', array( 'bbis-geometry' ), self::ver( 'assets/js/bbis-editor.js' ), true );
 		wp_enqueue_style( 'bbis-editor', BBIS_URL . 'assets/css/bbis-editor.css', array(), self::ver( 'assets/css/bbis-editor.css' ) );
 
 		wp_localize_script(
@@ -63,20 +63,9 @@ class BBIS_Assets {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( BBIS_Ajax::NONCE ),
 				'i18n'    => array(
-					'choosePhoto'     => __( 'Choose a photo', 'bb-image-stamper' ),
-					'usePhoto'        => __( 'Use this photo', 'bb-image-stamper' ),
-					'emptyStage'      => __( 'Choose a photo to start', 'bb-image-stamper' ),
-					/* translators: First option in the stamp library dropdown: start a new stamp instead of loading a saved one. */
-					'newStamp'        => __( 'New stamp', 'bb-image-stamper' ),
-					'loading'         => __( 'Loading…', 'bb-image-stamper' ),
-					'stamping'        => __( 'Stamping…', 'bb-image-stamper' ),
-					'stamped'         => __( 'Stamped. Save the module to keep it on this page.', 'bb-image-stamper' ),
-					'unstamped'       => __( 'Unstamped changes', 'bb-image-stamper' ),
-					'needPhoto'       => __( 'Choose a photo first.', 'bb-image-stamper' ),
-					'unsavedWarning'  => __( 'You have unstamped changes. Press Stamp to keep them, or Save again to discard them.', 'bb-image-stamper' ),
-					'sharedWarning'   => __( 'Stamp updates this stamp everywhere it is used. Use “Save as new” to keep the original.', 'bb-image-stamper' ),
-					'requestFailed'   => __( 'Something went wrong. Please try again.', 'bb-image-stamper' ),
-					'editorMissing'   => __( 'The stamp editor could not load. Reload the builder.', 'bb-image-stamper' ),
+					'loading'       => __( 'Loading…', 'bb-image-stamper' ),
+					'requestFailed' => __( 'Something went wrong. Please try again.', 'bb-image-stamper' ),
+					'editorMissing' => __( 'The editor could not load. Reload the builder.', 'bb-image-stamper' ),
 				),
 			)
 		);

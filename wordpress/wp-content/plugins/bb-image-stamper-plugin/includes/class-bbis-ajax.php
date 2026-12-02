@@ -21,6 +21,26 @@ class BBIS_Ajax {
 		add_action( 'wp_ajax_bbis_list_stamps', array( __CLASS__, 'list_stamps' ) );
 		add_action( 'wp_ajax_bbis_get_stamp', array( __CLASS__, 'get_stamp' ) );
 		add_action( 'wp_ajax_bbis_save_stamp', array( __CLASS__, 'save_stamp' ) );
+		add_action( 'wp_ajax_bbis_editor_image', array( __CLASS__, 'editor_image' ) );
+	}
+
+	/**
+	 * Returns what the layer editor needs to show a photo: a display URL and
+	 * the size of the original, which crop fractions refer to.
+	 */
+	public static function editor_image() {
+		self::guard();
+
+		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
+		if ( ! $id || ! wp_attachment_is_image( $id ) || ! current_user_can( 'read_post', $id ) ) {
+			wp_send_json_error( array( 'message' => __( 'That photo no longer exists.', 'bb-image-stamper' ) ), 404 );
+		}
+
+		$image = BBIS_Stamps::editor_image( $id );
+		if ( ! $image ) {
+			wp_send_json_error( array( 'message' => __( 'That photo no longer exists.', 'bb-image-stamper' ) ), 404 );
+		}
+		wp_send_json_success( $image );
 	}
 
 	/**

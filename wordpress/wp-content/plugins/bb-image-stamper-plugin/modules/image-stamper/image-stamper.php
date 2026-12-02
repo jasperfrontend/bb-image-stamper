@@ -59,6 +59,31 @@ class BBIS_Image_Stamper_Module extends FLBuilderModule {
 	}
 
 	/**
+	 * Beaver Builder's photo field previews its image from `photo_src`, and
+	 * only collects attachment data for a module's top-level photo fields,
+	 * not for photos inside the layer list. A layer saved without
+	 * `photo_src` would show the bare attachment ID as a broken image, so
+	 * it is filled in here.
+	 *
+	 * @param object $settings Settings with defaults merged.
+	 * @param object $helper   Beaver Builder's module settings helper.
+	 * @return object
+	 */
+	public function filter_settings( $settings, $helper ) {
+		if ( isset( $settings->layers ) && is_array( $settings->layers ) ) {
+			foreach ( $settings->layers as $layer ) {
+				if ( is_object( $layer ) && ! empty( $layer->photo ) && is_numeric( $layer->photo ) && empty( $layer->photo_src ) ) {
+					$src = wp_get_attachment_image_url( (int) $layer->photo, 'full' );
+					if ( $src ) {
+						$layer->photo_src = $src;
+					}
+				}
+			}
+		}
+		return $settings;
+	}
+
+	/**
 	 * The layers of this module, normalised, back to front.
 	 *
 	 * @return array[]
@@ -240,7 +265,8 @@ FLBuilder::register_settings_form(
 								'slider'  => bbis_slider( BBIS_Layers::MIN_SIDES, BBIS_Layers::MAX_SIDES ),
 							),
 							'stamp'      => array(
-								'type'    => 'hidden',
+								'type'    => 'bbis-stamp-editor',
+								'label'   => '',
 								'default' => '',
 							),
 							'show_edges' => array(

@@ -472,8 +472,15 @@ class BBIS_Layers {
 		$layer->label      = get_the_title( (int) $settings->stamp_id );
 		$layer->fill       = 'photo';
 		$layer->photo      = (string) $stamp['attachment_id'];
+		// Beaver Builder's photo field shows its preview from this companion
+		// setting, which it writes itself when a photo is picked in the UI.
+		$layer->photo_src = (string) wp_get_attachment_image_url( $stamp['attachment_id'], 'full' );
 		$layer->shape      = 'solid';
-		$layer->stamp      = wp_json_encode(
+		// Shortest round-trip floats (0.31663, not 0.31663000000000002), as
+		// some PHP setups default to 17 significant digits.
+		$precision = ini_get( 'serialize_precision' );
+		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet.Risky
+		$layer->stamp = wp_json_encode(
 			array(
 				'crop'    => $stamp['crop'],
 				'shape'   => $stamp['shape'],
@@ -481,6 +488,7 @@ class BBIS_Layers {
 				'edges'   => $stamp['edges'],
 			)
 		);
+		ini_set( 'serialize_precision', $precision ); // phpcs:ignore WordPress.PHP.IniSet.Risky
 		$layer->show_edges = isset( $settings->show_edges ) && 'yes' === $settings->show_edges ? 'yes' : 'no';
 		$layer->edge_color = isset( $settings->edge_color ) && '' !== $settings->edge_color ? $settings->edge_color : 'ffffff';
 		$layer->edge_width = isset( $settings->edge_width ) && '' !== $settings->edge_width ? (string) $settings->edge_width : '2';
