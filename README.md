@@ -145,6 +145,7 @@ For photos, the image size is picked automatically: the smallest registered size
 - Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
+- `assets/js/bbis-bb-fixes.js` works around a Beaver Builder bug (seen in 2.11.1, any module type): a module added while another settings form is open is rendered twice, so it shows up twice or empty, or disappears when its column was re-rendered in between. The script checks the page right before Beaver Builder inserts a module and replaces an existing copy instead of adding another, or finds the column again. It loads in the builder only, always, and logs a `FIX:` line to the console when debug logging is on.
 
 ### Ajax endpoints
 
@@ -173,6 +174,7 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
     │   ├── class-bbis-stamps.php editor result validation, image helpers
     │   ├── class-bbis-ajax.php   ajax endpoints
     │   ├── class-bbis-assets.php editor scripts, styles and translated strings
+    │   ├── class-bbis-debug.php  debug logging (BBIS_DEBUG or the bbis_debug filter)
     │   └── class-bbis-updater.php updates from GitHub releases
     ├── fields/stamp-editor.php   template for the editor inside a layer
     ├── fields/stack-library.php  template for the library controls
@@ -186,6 +188,8 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
     ├── assets/
     │   ├── js/bbis-geometry.js   dodecahedron math (browser and Node)
     │   ├── js/bbis-editor.js     the interactive editor
+    │   ├── js/bbis-bb-fixes.js   workaround for Beaver Builder adding modules twice
+    │   ├── js/bbis-debug.js      console logging for the builder (debug mode only)
     │   └── css/bbis-editor.css   editor layout
     ├── languages/                .pot template and translations
     └── tests/                    geometry tests, and a check of the default dodecahedron
