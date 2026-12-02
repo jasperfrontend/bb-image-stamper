@@ -14,6 +14,7 @@ The photo itself is never modified. Nothing new is written to the media library.
 - [How it works](#how-it-works)
 - [Repository layout](#repository-layout)
 - [Development](#development)
+- [Releases and updates](#releases-and-updates)
 - [Translations](#translations)
 - [Roadmap](#roadmap)
 - [License](#license)
@@ -28,9 +29,11 @@ Without Beaver Builder the plugin still registers the stamp library, but there i
 
 ## Installation
 
-1. Copy `wordpress/wp-content/plugins/bb-image-stamper-plugin` into `wp-content/plugins/` on the site, or upload it as a zip through **Plugins > Add New > Upload Plugin**.
+1. Download `bb-image-stamper-plugin.zip` from the [latest release](https://github.com/jasperfrontend/bb-image-stamper/releases/latest) and upload it through **Plugins > Add New > Upload Plugin**. Copying the `wordpress/wp-content/plugins/bb-image-stamper-plugin` folder into `wp-content/plugins/` works too.
 2. Activate **BB Image Stamper**.
 3. Open a page in Beaver Builder. The **Stamped Image** module is listed under **Media**.
+
+After that, new versions show up on the normal WordPress update screen, like any other plugin. See [Releases and updates](#releases-and-updates).
 
 ## Using it
 
@@ -129,12 +132,16 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
 .
 ├── README.md                     this file
 ├── .env.example                  local site URL and test credentials (copy to .env)
+├── .github/workflows/release.yml builds and publishes a release for every version tag
+├── bin/build-release.py          builds the release zip and update manifest
+├── docs/v2.md                    plan for the next major version
 └── wordpress/wp-content/plugins/bb-image-stamper-plugin/
     ├── bb-image-stamper.php      plugin header, bootstrap, text domain
     ├── includes/
     │   ├── class-bbis-stamps.php post type, validation, SVG rendering, admin list
     │   ├── class-bbis-ajax.php   ajax endpoints
-    │   └── class-bbis-assets.php editor scripts, styles and translated strings
+    │   ├── class-bbis-assets.php editor scripts, styles and translated strings
+    │   └── class-bbis-updater.php updates from GitHub releases
     ├── fields/stamp-editor.php   template for the bbis-stamp-editor field
     ├── modules/image-stamper/    the Stamped Image module
     │   ├── image-stamper.php     module class and settings form
@@ -151,7 +158,7 @@ All go through `admin-ajax.php` with the `bbis_editor` nonce.
     └── tests/geometry.test.js    geometry tests
 ```
 
-`local/` (the LocalWP site), `.env` and `docs/private/` are ignored by git.
+`local/` (the LocalWP site), `dist/` (local release builds), `.env`, `.idea/` and `docs/private/` are ignored by git.
 
 ## Development
 
@@ -187,6 +194,48 @@ node --test tests/
 php -l bb-image-stamper.php
 ```
 
+## Releases and updates
+
+The repository is public, and that is what makes updates work without any account, key or extra plugin.
+
+### How sites get updates
+
+The plugin header sets `Update URI` to this repository. WordPress (5.8 and newer) then never confuses the plugin with something on wordpress.org, and asks the plugin itself whether there is an update, through the `update_plugins_github.com` filter. `BBIS_Updater` answers by reading the manifest of the latest release:
+
+```
+https://github.com/jasperfrontend/bb-image-stamper/releases/latest/download/bb-image-stamper.json
+```
+
+That URL is a plain download redirect, not a GitHub API call, so the API rate limit does not apply. The answer is cached for six hours (30 minutes after a failed check), and **Check again** on Dashboard > Updates clears the cache. The update then installs like any other plugin, WordPress auto-updates included, and **View details** shows the release notes.
+
+The manifest is only trusted when its download link points at a release asset of this repository.
+
+### Making a release
+
+1. Raise the version in `bb-image-stamper.php`, in both the `Version` header and `BBIS_VERSION`. Update `Tested up to` when needed.
+2. Commit, then tag and push:
+
+   ```sh
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+
+3. The [Release workflow](.github/workflows/release.yml) then:
+   - runs the geometry tests and a PHP syntax check on PHP 7.4, the oldest supported version;
+   - stops if the tag, the `Version` header and `BBIS_VERSION` disagree;
+   - builds `bb-image-stamper-plugin.zip` (without the tests) and `bb-image-stamper.json`;
+   - publishes a GitHub release with both files and generated release notes.
+
+Tags with a suffix, such as `v0.2.0-beta.1`, become pre-releases. Pre-releases are never "latest", so sites do not receive them.
+
+To check a release build locally first:
+
+```sh
+python bin/build-release.py --tag v0.2.0
+```
+
+This writes the zip and manifest to `dist/`.
+
 ## Translations
 
 All text uses the `bb-image-stamper` text domain, including the editor's JavaScript strings, which PHP passes in through `wp_localize_script`. The template and translations are in `languages/`; Dutch (`nl_NL`) ships with the plugin.
@@ -195,7 +244,13 @@ The plugin README has the regeneration commands: [`wordpress/wp-content/plugins/
 
 ## Roadmap
 
-- **Releases and updates.** Versioned zip files built by GitHub Actions. Sites running the plugin are offered each new version through the normal WordPress update screen.
+The next major version is planned in [docs/v2.md](docs/v2.md):
+
+- **Choose the number of sides**, instead of always a dodecahedron.
+- **Edit stamps from wp-admin**, and possibly make them open in Beaver Builder like pages. That document also explains why Beaver Builder cannot open stamps today.
+
+Smaller items:
+
 - **More room to edit.** In Beaver Builder's default panel size the preview fills the visible area and the Stamp button sits below the fold. A larger pop-out editor would help.
 - **Image resolution.** The 1200 pixel target for picking an image size is a first guess and may need tuning, or a setting.
 

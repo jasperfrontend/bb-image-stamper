@@ -1,0 +1,76 @@
+# Builds and publishes a release when a version tag is pushed.
+#
+#   1. Bump the version in bb-image-stamper.php (Version header and BBIS_VERSION).
+#   2. Commit, then: git tag v1.2.3 && git push origin main v1.2.3
+#
+# The release gets two assets: the installable plugin zip and the update
+# manifest. Sites running the plugin find the manifest through
+# https://github.com/<repo>/releases/latest/download/bb-image-stamper.json
+# and offer the update on their normal WordPress update screen.
+#
+# Tags with a suffix (v1.2.3-beta.1) become pre-releases, which are never
+# "latest", so sites do not get them as updates.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PLUGIN_DIR: wordpress/wp-content/plugins/bb-image-stamper-plugin
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Geometry tests
+        working-directory: ${{ env.PLUGIN_DIR }}
+        run: node --test tests/
+
+      # Lint with the oldest supported PHP so newer syntax cannot slip in.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          coverage: none
+          tools: none
+
+      - name: PHP syntax check (PHP 7.4)
+        run: find "$PLUGIN_DIR" -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Release notes
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$TAG" --jq .body > notes.md
+          cat notes.md
+
+      - name: Build zip and update manifest
+        run: python3 bin/build-release.py --tag "$TAG" --notes-file notes.md --out dist
+
+      - name: Publish release
+        run: |
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" \
+            dist/bb-image-stamper-plugin.zip \
+            dist/bb-image-stamper.json \
+            --title "$TAG" \
+            --notes-file notes.md \
+            --verify-tag \
+            "${flags[@]}"

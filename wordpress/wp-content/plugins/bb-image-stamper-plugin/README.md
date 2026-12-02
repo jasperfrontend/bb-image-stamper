@@ -1,16 +1,16 @@
 # BB Image Stamper (plugin folder)
 
-This folder is the installable WordPress plugin. Copy it to `wp-content/plugins/` or zip it up and upload it.
+This folder is the installable WordPress plugin. Released versions are on the [releases page](https://github.com/jasperfrontend/bb-image-stamper/releases).
 
 For what the plugin does, how it works and how to develop it, see the [project README](../../../../README.md). This file covers releases and translations.
 
-## Releases (planned)
+## Releases
 
-Not built yet. The intended setup:
+Pushing a version tag such as `v0.2.0` makes GitHub Actions build a zip of this folder and publish it as a release, together with an update manifest. Sites running the plugin are offered the new version on their normal WordPress update screen; `includes/class-bbis-updater.php` handles that.
 
-- Each release is a versioned zip of this folder, built by GitHub Actions when a version tag is pushed.
-- Sites running the plugin see the new version on their normal WordPress update screen and can update from there.
-- The version number lives in two places in `bb-image-stamper.php`, the `Version:` header and the `BBIS_VERSION` constant, and both must change together.
+The version number lives in two places in `bb-image-stamper.php`, the `Version:` header and the `BBIS_VERSION` constant. Both must change together; the release build refuses to run otherwise.
+
+Full steps: [Releases and updates](../../../../README.md#releases-and-updates) in the project README.
 
 ## Translations
 

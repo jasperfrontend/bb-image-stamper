@@ -5,9 +5,11 @@
  * Version:           0.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
+ * Tested up to:      7.1
  * License:           GPL-2.0-or-later
  * Text Domain:       bb-image-stamper
  * Domain Path:       /languages
+ * Update URI:        https://github.com/jasperfrontend/bb-image-stamper
  *
  * @package BBImageStamper
  */
@@ -19,9 +21,14 @@ define( 'BBIS_FILE', __FILE__ );
 define( 'BBIS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );
 
+// Public GitHub repository that releases (and updates) come from.
+// Keep in sync with the Update URI header above.
+define( 'BBIS_GITHUB_REPO', 'jasperfrontend/bb-image-stamper' );
+
 require_once BBIS_DIR . 'includes/class-bbis-stamps.php';
 require_once BBIS_DIR . 'includes/class-bbis-ajax.php';
 require_once BBIS_DIR . 'includes/class-bbis-assets.php';
+require_once BBIS_DIR . 'includes/class-bbis-updater.php';
 
 /**
  * Loads translations from the plugin's languages/ folder. Files in
@@ -36,6 +43,7 @@ add_action( 'init', 'bbis_load_textdomain', 0 );
 BBIS_Stamps::init();
 BBIS_Ajax::init();
 BBIS_Assets::init();
+BBIS_Updater::init();
 
 /**
  * Registers the Beaver Builder module and its custom editor field.

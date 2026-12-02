@@ -1,0 +1,5 @@
+# Normalise text files to LF in the repository; release zips are built from it.
+* text=auto
+
+# Compiled translations are binary.
+*.mo binary

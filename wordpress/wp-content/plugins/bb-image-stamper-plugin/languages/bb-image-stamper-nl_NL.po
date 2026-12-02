@@ -251,3 +251,7 @@ msgstr "Laat leeg om de alt-tekst van de foto uit de mediabibliotheek te gebruik
 #: modules/image-stamper/includes/frontend.php:33
 msgid "Choose a photo, position the dodecahedron and press Stamp."
 msgstr "Kies een foto, plaats de dodecaëder en druk op Stempelen."
+
+#: includes/class-bbis-updater.php:234
+msgid "See the release notes on GitHub."
+msgstr "Bekijk de release notes op GitHub."
