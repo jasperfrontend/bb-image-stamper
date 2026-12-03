@@ -111,7 +111,7 @@ class BBIS_Assets {
 	 * @param string $rel Path relative to the plugin root.
 	 * @return string
 	 */
-	private static function ver( $rel ) {
+	public static function ver( $rel ) {
 		$mtime = @filemtime( BBIS_DIR . $rel ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		return BBIS_VERSION . ( $mtime ? '.' . $mtime : '' );
 	}

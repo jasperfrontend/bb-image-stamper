@@ -63,7 +63,7 @@ msgstr "Je sessie is verlopen. Laad de builder opnieuw en probeer het nog eens."
 msgid "Something went wrong. Please try again."
 msgstr "Er ging iets mis. Probeer het opnieuw."
 
-#: includes/class-bbis-stacks.php:271
+#: includes/class-bbis-stacks.php:291
 msgid "Preview"
 msgstr "Voorbeeld"
 
@@ -368,34 +368,34 @@ msgstr "Nog geen stapels. Sla er een op vanuit de module Stapel in Beaver Builde
 msgid "Untitled stack"
 msgstr "Naamloze stapel"
 
-#: includes/class-bbis-stacks.php:203
-#: includes/class-bbis-stacks.php:275
+#: includes/class-bbis-stacks.php:218
+#: includes/class-bbis-stacks.php:295
 #: modules/bbis-stack/bbis-stack.php:103
 msgid "Layers"
 msgstr "Lagen"
 
-#: includes/class-bbis-stacks.php:214
+#: includes/class-bbis-stacks.php:229
 msgid "This stack has no layers that can be shown. A photo it used may have been deleted."
 msgstr "Deze stapel heeft geen lagen die getoond kunnen worden. Misschien is een foto die erin zat verwijderd."
 
-#: includes/class-bbis-stacks.php:226
+#: includes/class-bbis-stacks.php:246
 msgid "To change this stack, load it into a Stack module in Beaver Builder, edit it there and save it to the library again."
 msgstr "Om deze stapel te wijzigen laad je hem in een module Stapel in Beaver Builder, pas je hem daar aan en sla je hem opnieuw op in de bibliotheek."
 
-#: includes/class-bbis-stacks.php:240
+#: includes/class-bbis-stacks.php:260
 msgid "Only layer"
 msgstr "Enige laag"
 
-#: includes/class-bbis-stacks.php:242
+#: includes/class-bbis-stacks.php:262
 msgid "Top layer"
 msgstr "Bovenste laag"
 
-#: includes/class-bbis-stacks.php:244
+#: includes/class-bbis-stacks.php:264
 msgid "Bottom layer"
 msgstr "Onderste laag"
 
 #. translators: %d: layer number, counted from the top
-#: includes/class-bbis-stacks.php:247
+#: includes/class-bbis-stacks.php:267
 #, php-format
 msgid "Layer %d"
 msgstr "Laag %d"
@@ -561,3 +561,7 @@ msgstr "Gekozen stapel bijwerken"
 #, php-format
 msgid "BB Image Stamper needs Beaver Builder %1$s or later, and this site has %2$s. The Stack module is switched off until Beaver Builder is updated. Saved stacks stay in the library."
 msgstr "BB Image Stamper heeft Beaver Builder %1$s of nieuwer nodig, en deze site heeft %2$s. De Stapel-module staat uit tot Beaver Builder is bijgewerkt. Opgeslagen stapels blijven in de bibliotheek."
+
+#: includes/class-bbis-stacks.php:239
+msgid "Drag to resize the preview"
+msgstr "Sleep om het voorbeeld groter of kleiner te maken"

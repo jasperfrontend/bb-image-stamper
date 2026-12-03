@@ -177,14 +177,29 @@ class BBIS_Stacks {
 	/**
 	 * Renders a stack preview for wp-admin.
 	 *
-	 * @param int $id   Stack post ID.
-	 * @param int $size Width in CSS pixels.
+	 * @param int  $id      Stack post ID.
+	 * @param int  $size    Width in CSS pixels.
+	 * @param bool $compact Show text layers as a marker instead of their
+	 *                      text: T for a title, P for a paragraph, TP for
+	 *                      both. For previews too small to read text in.
 	 * @return string
 	 */
-	public static function preview( $id, $size ) {
+	public static function preview( $id, $size, $compact = false ) {
 		$layers = self::normalized( $id );
 		if ( ! $layers ) {
 			return '';
+		}
+		if ( $compact ) {
+			foreach ( $layers as $i => $layer ) {
+				if ( 'text' !== $layer['type'] ) {
+					continue;
+				}
+				// Not translated: Title/Titel and Paragraph/Paragraaf both
+				// start with T and P.
+				$layers[ $i ]['heading']     = ( '' !== $layer['heading'] ? 'T' : '' ) . ( '' !== $layer['text'] ? 'P' : '' );
+				$layers[ $i ]['heading_tag'] = 'p';
+				$layers[ $i ]['text']        = '';
+			}
 		}
 		return sprintf(
 			'<div class="bbis-admin-preview" style="width:%1$dpx"><div class="bbis-stack">%2$s</div></div>',
@@ -215,10 +230,15 @@ class BBIS_Stacks {
 			return;
 		}
 
-		echo '<div class="bbis-summary">';
+		echo '<div class="bbis-summary"><div class="bbis-resizable">';
 		// preview() escapes every attribute it builds.
 		echo self::preview( $post->ID, 240 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '<ol class="bbis-summary-list">';
+		// assets/js/bbis-admin.js makes the handle work and sets its aria values.
+		printf(
+			'<div class="bbis-resize-handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="%1$s" title="%1$s"></div>',
+			esc_attr__( 'Drag to resize the preview', 'bb-image-stamper' )
+		);
+		echo '</div><ol class="bbis-summary-list">';
 		foreach ( self::summary( $layers ) as $line ) {
 			printf( '<li><strong>%1$s:</strong> %2$s</li>', esc_html( $line['position'] ), esc_html( $line['text'] ) );
 		}
@@ -286,7 +306,7 @@ class BBIS_Stacks {
 	 */
 	public static function admin_column_content( $column, $post_id ) {
 		if ( 'bbis_preview' === $column ) {
-			$html = self::preview( $post_id, 64 );
+			$html = self::preview( $post_id, 64, true );
 			// preview() escapes every attribute it builds.
 			echo '' !== $html ? $html : '&mdash;'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		} elseif ( 'bbis_layers' === $column ) {
@@ -311,11 +331,25 @@ class BBIS_Stacks {
 			'.bbis-admin-preview{max-width:100%}'
 			. '.column-bbis_preview{width:80px}'
 			. '.bbis-admin-preview .bbis-text{font-size:10px;line-height:1.2}'
-			. '.bbis-summary .bbis-admin-preview .bbis-text{font-size:16px}'
-			. '.bbis-summary .bbis-text h1,.bbis-summary .bbis-text h2,.bbis-summary .bbis-text h3{font-size:1.4em;padding:0}'
+			. '.column-bbis_preview .bbis-text{font-size:13px;font-weight:600;white-space:nowrap}'
+			// Text scales with the preview: 16px at its starting 240px.
+			. '.bbis-summary .bbis-admin-preview{container-type:inline-size;flex:0 1 auto;min-width:0}'
+			. '.bbis-summary .bbis-admin-preview .bbis-text{font-size:6.6667cqw}'
+			// The id outranks wp-admin's own sizes for p and h2 in meta boxes.
+			. '#bbis-stack-summary .bbis-text-heading{font-size:1.4em;line-height:1.2;padding:0}'
+			. '#bbis-stack-summary .bbis-text-body{font-size:1em}'
 			. '.bbis-summary{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}'
+			. '.bbis-resizable{display:flex;align-items:stretch;max-width:100%}'
+			. '.bbis-resize-handle{flex:none;width:12px;margin-left:4px;cursor:ew-resize;touch-action:none;border-radius:2px;'
+			. 'background:linear-gradient(#c3c4c7,#c3c4c7) center/2px 100% no-repeat}'
+			. '.bbis-resize-handle:hover,.bbis-resize-handle:focus,.is-resizing .bbis-resize-handle{background-image:linear-gradient(#2271b1,#2271b1);background-size:4px 100%}'
+			. '.bbis-resize-handle:focus{outline:2px solid #2271b1;outline-offset:2px}'
+			. '.is-resizing{user-select:none}'
 			. '.bbis-summary-list{margin:0 0 0 1.5em;flex:1 1 280px}'
 			. '.bbis-summary-list li{margin-bottom:.6em}'
 		);
+		if ( 'post' === $screen->base ) {
+			wp_enqueue_script( 'bbis-admin', BBIS_URL . 'assets/js/bbis-admin.js', array(), BBIS_Assets::ver( 'assets/js/bbis-admin.js' ), true );
+		}
 	}
 }
