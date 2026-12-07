@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       BB Image Stamper
  * Description:       Stack layers in Beaver Builder: colours and photos cut into polygons or a 3D dodecahedron, and text. Save stacks to a library and reuse them. Original photos are never modified.
- * Version:           0.2.9
+ * Version:           0.2.10
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Tested up to:      7.1
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BBIS_VERSION', '0.2.9' );
+define( 'BBIS_VERSION', '0.2.10' );
 define( 'BBIS_FILE', __FILE__ );
 define( 'BBIS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );

@@ -92,6 +92,9 @@ Stacks can be renamed and deleted there. They are changed in Beaver Builder: loa
 | Layers | Library | Load a stack from the library, or save the layers to it. |
 | Display | Max width | Maximum width of the stack, per breakpoint. |
 | Display | Alignment | Left, centre or right, per breakpoint. |
+| Display | Link | Optional. Makes the whole square a link, with Beaver Builder's own link field (new window, nofollow, download). Not part of library stacks, so a loaded stack keeps the module's link. |
+
+With a link, the square's wrapper is rendered as an `<a>` instead of a `<div>` (`BBIS_Stack_Module::get_link_attributes()`). It is a plain link, not Beaver Builder's scripted one from its Box module, because a stack never contains links of its own. The whole square is the hit area, including the transparent corners around a shape. While the builder is open the square is never a link, so a click still selects the module.
 
 ## How it works
 

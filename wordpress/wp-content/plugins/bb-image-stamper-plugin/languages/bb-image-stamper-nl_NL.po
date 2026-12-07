@@ -67,47 +67,47 @@ msgstr "Er ging iets mis. Probeer het opnieuw."
 msgid "Preview"
 msgstr "Voorbeeld"
 
-#: modules/bbis-stack/bbis-stack.php:132
+#: modules/bbis-stack/bbis-stack.php:173
 msgid "Display"
 msgstr "Weergave"
 
-#: modules/bbis-stack/bbis-stack.php:272
+#: modules/bbis-stack/bbis-stack.php:333
 msgid "Show 3D edges"
 msgstr "3D-randen tonen"
 
-#: modules/bbis-stack/bbis-stack.php:275
+#: modules/bbis-stack/bbis-stack.php:336
 msgid "No"
 msgstr "Nee"
 
-#: modules/bbis-stack/bbis-stack.php:276
+#: modules/bbis-stack/bbis-stack.php:337
 msgid "Yes"
 msgstr "Ja"
 
-#: modules/bbis-stack/bbis-stack.php:281
+#: modules/bbis-stack/bbis-stack.php:342
 msgid "Edge colour"
 msgstr "Randkleur"
 
-#: modules/bbis-stack/bbis-stack.php:288
+#: modules/bbis-stack/bbis-stack.php:349
 msgid "Edge width"
 msgstr "Randdikte"
 
-#: modules/bbis-stack/bbis-stack.php:135
+#: modules/bbis-stack/bbis-stack.php:176
 msgid "Layout"
 msgstr "Lay-out"
 
-#: modules/bbis-stack/bbis-stack.php:139
+#: modules/bbis-stack/bbis-stack.php:180
 msgid "Max width"
 msgstr "Maximale breedte"
 
-#: modules/bbis-stack/bbis-stack.php:153
+#: modules/bbis-stack/bbis-stack.php:194
 msgid "Alignment"
 msgstr "Uitlijning"
 
-#: modules/bbis-stack/bbis-stack.php:235
+#: modules/bbis-stack/bbis-stack.php:296
 msgid "Alt text"
 msgstr "Alt-tekst"
 
-#: modules/bbis-stack/bbis-stack.php:236
+#: modules/bbis-stack/bbis-stack.php:297
 msgid "Leave empty to use the photo's alt text from the media library."
 msgstr "Laat leeg om de alt-tekst van de foto uit de mediabibliotheek te gebruiken."
 
@@ -217,8 +217,8 @@ msgid "Polygon"
 msgstr "Veelhoek"
 
 #: includes/class-bbis-assets.php:87
-#: modules/bbis-stack/bbis-stack.php:214
-#: modules/bbis-stack/bbis-stack.php:230
+#: modules/bbis-stack/bbis-stack.php:275
+#: modules/bbis-stack/bbis-stack.php:291
 msgid "Photo"
 msgstr "Foto"
 
@@ -370,7 +370,7 @@ msgstr "Naamloze stapel"
 
 #: includes/class-bbis-stacks.php:218
 #: includes/class-bbis-stacks.php:295
-#: modules/bbis-stack/bbis-stack.php:103
+#: modules/bbis-stack/bbis-stack.php:144
 msgid "Layers"
 msgstr "Lagen"
 
@@ -408,135 +408,135 @@ msgstr "Stapel"
 msgid "Stacked layers in a square: colours and photos cut into shapes, and text."
 msgstr "Gestapelde lagen in een vierkant: kleuren en foto's uitgesneden in vormen, en tekst."
 
-#: modules/bbis-stack/bbis-stack.php:107
+#: modules/bbis-stack/bbis-stack.php:148
 msgid "The first layer is at the back, the last one in front. Drag layers to restack them."
 msgstr "De eerste laag ligt achteraan, de laatste vooraan. Sleep lagen om de volgorde te wijzigen."
 
-#: modules/bbis-stack/bbis-stack.php:111
-#: modules/bbis-stack/bbis-stack.php:173
-#: modules/bbis-stack/bbis-stack.php:176
+#: modules/bbis-stack/bbis-stack.php:152
+#: modules/bbis-stack/bbis-stack.php:234
+#: modules/bbis-stack/bbis-stack.php:237
 msgid "Layer"
 msgstr "Laag"
 
-#: modules/bbis-stack/bbis-stack.php:120
+#: modules/bbis-stack/bbis-stack.php:161
 msgid "Library"
 msgstr "Bibliotheek"
 
-#: modules/bbis-stack/bbis-stack.php:183
+#: modules/bbis-stack/bbis-stack.php:244
 msgid "Type"
 msgstr "Soort"
 
-#: modules/bbis-stack/bbis-stack.php:186
-#: modules/bbis-stack/bbis-stack.php:241
-#: modules/bbis-stack/bbis-stack.php:245
+#: modules/bbis-stack/bbis-stack.php:247
+#: modules/bbis-stack/bbis-stack.php:302
+#: modules/bbis-stack/bbis-stack.php:306
 msgid "Shape"
 msgstr "Vorm"
 
-#: modules/bbis-stack/bbis-stack.php:187
-#: modules/bbis-stack/bbis-stack.php:296
+#: modules/bbis-stack/bbis-stack.php:248
+#: modules/bbis-stack/bbis-stack.php:357
 msgid "Text"
 msgstr "Tekst"
 
-#: modules/bbis-stack/bbis-stack.php:199
+#: modules/bbis-stack/bbis-stack.php:260
 msgid "Label"
 msgstr "Label"
 
-#: modules/bbis-stack/bbis-stack.php:200
+#: modules/bbis-stack/bbis-stack.php:261
 msgid "For example: back pentagon, coral"
 msgstr "Bijvoorbeeld: achterste vijfhoek, koraal"
 
-#: modules/bbis-stack/bbis-stack.php:201
+#: modules/bbis-stack/bbis-stack.php:262
 msgid "Only shown in the layer list."
 msgstr "Alleen zichtbaar in de lijst met lagen."
 
-#: modules/bbis-stack/bbis-stack.php:206
-#: modules/bbis-stack/bbis-stack.php:210
+#: modules/bbis-stack/bbis-stack.php:267
+#: modules/bbis-stack/bbis-stack.php:271
 msgid "Fill"
 msgstr "Vulling"
 
-#: modules/bbis-stack/bbis-stack.php:213
-#: modules/bbis-stack/bbis-stack.php:223
-#: modules/bbis-stack/bbis-stack.php:373
-#: modules/bbis-stack/bbis-stack.php:389
+#: modules/bbis-stack/bbis-stack.php:274
+#: modules/bbis-stack/bbis-stack.php:284
+#: modules/bbis-stack/bbis-stack.php:434
+#: modules/bbis-stack/bbis-stack.php:450
 msgid "Colour"
 msgstr "Kleur"
 
-#: modules/bbis-stack/bbis-stack.php:248
+#: modules/bbis-stack/bbis-stack.php:309
 msgid "Flat polygon"
 msgstr "Platte veelhoek"
 
-#: modules/bbis-stack/bbis-stack.php:249
+#: modules/bbis-stack/bbis-stack.php:310
 msgid "Dodecahedron (3D)"
 msgstr "Dodecaëder (3D)"
 
-#: modules/bbis-stack/bbis-stack.php:250
+#: modules/bbis-stack/bbis-stack.php:311
 msgid "None (full square)"
 msgstr "Geen (volledig vierkant)"
 
-#: modules/bbis-stack/bbis-stack.php:261
+#: modules/bbis-stack/bbis-stack.php:322
 msgid "Number of sides"
 msgstr "Aantal zijden"
 
-#: modules/bbis-stack/bbis-stack.php:300
-#: modules/bbis-stack/bbis-stack.php:369
+#: modules/bbis-stack/bbis-stack.php:361
+#: modules/bbis-stack/bbis-stack.php:430
 msgid "Heading"
 msgstr "Kop"
 
-#: modules/bbis-stack/bbis-stack.php:301
+#: modules/bbis-stack/bbis-stack.php:362
 msgid "Leave empty for no heading. It takes no space then."
 msgstr "Laat leeg voor geen kop. Die neemt dan geen ruimte in."
 
-#: modules/bbis-stack/bbis-stack.php:305
+#: modules/bbis-stack/bbis-stack.php:366
 msgid "Heading tag"
 msgstr "Kop-tag"
 
-#: modules/bbis-stack/bbis-stack.php:311
-#: modules/bbis-stack/bbis-stack.php:385
+#: modules/bbis-stack/bbis-stack.php:372
+#: modules/bbis-stack/bbis-stack.php:446
 msgid "Paragraph"
 msgstr "Alinea"
 
-#: modules/bbis-stack/bbis-stack.php:313
+#: modules/bbis-stack/bbis-stack.php:374
 msgid "Leave empty for no paragraph. It takes no space then."
 msgstr "Laat leeg voor geen alinea. Die neemt dan geen ruimte in."
 
-#: modules/bbis-stack/bbis-stack.php:320
+#: modules/bbis-stack/bbis-stack.php:381
 msgid "Position"
 msgstr "Positie"
 
-#: modules/bbis-stack/bbis-stack.php:324
+#: modules/bbis-stack/bbis-stack.php:385
 msgid "Offsets and size are percentages of the square. For text, size is the width of the text block."
 msgstr "Verschuiving en grootte zijn percentages van het vierkant. Voor tekst is de grootte de breedte van het tekstblok."
 
-#: modules/bbis-stack/bbis-stack.php:328
+#: modules/bbis-stack/bbis-stack.php:389
 msgid "Size"
 msgstr "Grootte"
 
-#: modules/bbis-stack/bbis-stack.php:335
+#: modules/bbis-stack/bbis-stack.php:396
 msgid "Horizontal offset"
 msgstr "Horizontale verschuiving"
 
-#: modules/bbis-stack/bbis-stack.php:342
+#: modules/bbis-stack/bbis-stack.php:403
 msgid "Vertical offset"
 msgstr "Verticale verschuiving"
 
-#: modules/bbis-stack/bbis-stack.php:349
+#: modules/bbis-stack/bbis-stack.php:410
 msgid "Rotation"
 msgstr "Draaiing"
 
-#: modules/bbis-stack/bbis-stack.php:356
+#: modules/bbis-stack/bbis-stack.php:417
 msgid "Opacity"
 msgstr "Dekking"
 
-#: modules/bbis-stack/bbis-stack.php:366
+#: modules/bbis-stack/bbis-stack.php:427
 msgid "Text style"
 msgstr "Tekststijl"
 
-#: modules/bbis-stack/bbis-stack.php:379
-#: modules/bbis-stack/bbis-stack.php:395
+#: modules/bbis-stack/bbis-stack.php:440
+#: modules/bbis-stack/bbis-stack.php:456
 msgid "Typography"
 msgstr "Typografie"
 
-#: modules/bbis-stack/includes/frontend.php:26
+#: modules/bbis-stack/includes/frontend.php:36
 msgid "Add a layer: a colour or a photo cut into a shape, or text."
 msgstr "Voeg een laag toe: een kleur of een foto uitgesneden in een vorm, of tekst."
 
@@ -565,3 +565,12 @@ msgstr "BB Image Stamper heeft Beaver Builder %1$s of nieuwer nodig, en deze sit
 #: includes/class-bbis-stacks.php:239
 msgid "Drag to resize the preview"
 msgstr "Sleep om het voorbeeld groter of kleiner te maken"
+
+#: modules/bbis-stack/bbis-stack.php:207
+#: modules/bbis-stack/bbis-stack.php:215
+msgid "Link"
+msgstr "Link"
+
+#: modules/bbis-stack/bbis-stack.php:217
+msgid "Makes the whole square clickable. Leave empty for no link."
+msgstr "Maakt het hele vierkant klikbaar. Laat leeg voor geen link."

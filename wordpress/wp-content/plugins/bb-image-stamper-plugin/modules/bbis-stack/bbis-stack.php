@@ -78,6 +78,47 @@ class BBIS_Stack_Module extends FLBuilderModule {
 	public function get_layers() {
 		return BBIS_Layers::from_settings( $this->settings );
 	}
+
+	/**
+	 * HTML attributes for the link around the square, or an empty array
+	 * when it gets no link: none is set, or the builder is open, where a
+	 * click on the module has to select it instead of leaving the page.
+	 *
+	 * Beaver Builder 2.11 has FLBuilderModuleUtils::get_link_attributes()
+	 * for this, but the module also runs on 2.9 and 2.10, so this is the
+	 * same logic written out: rel="noopener" for a new window, nofollow and
+	 * download from their checkboxes.
+	 *
+	 * @return array Attribute name => value. A value of true is a boolean attribute.
+	 */
+	public function get_link_attributes() {
+		$link = isset( $this->settings->bbis_link ) ? trim( (string) $this->settings->bbis_link ) : '';
+		if ( '' === $link || FLBuilderModel::is_builder_active() ) {
+			return array();
+		}
+
+		$href = esc_url( do_shortcode( $link ) );
+		if ( '' === $href ) {
+			return array();
+		}
+
+		$attributes = array( 'href' => $href );
+		$rel        = array();
+		if ( isset( $this->settings->bbis_link_target ) && '_blank' === $this->settings->bbis_link_target ) {
+			$attributes['target'] = '_blank';
+			$rel[]                = 'noopener';
+		}
+		if ( isset( $this->settings->bbis_link_nofollow ) && 'yes' === $this->settings->bbis_link_nofollow ) {
+			$rel[] = 'nofollow';
+		}
+		if ( $rel ) {
+			$attributes['rel'] = implode( ' ', $rel );
+		}
+		if ( isset( $this->settings->bbis_link_download ) && 'yes' === $this->settings->bbis_link_download ) {
+			$attributes['download'] = true;
+		}
+		return $attributes;
+	}
 }
 
 /**
@@ -159,6 +200,26 @@ FLBuilder::register_module(
 								'selector' => '{node}.bbis-stamp-module',
 								'property' => 'text-align',
 							),
+						),
+					),
+				),
+				'bbis_section_link'   => array(
+					'title'     => __( 'Link', 'bb-image-stamper' ),
+					'collapsed' => true,
+					'fields'    => array(
+						// Beaver Builder's own link field, the one its Button module
+						// uses. It saves the checkboxes beside it as bbis_link_target,
+						// bbis_link_nofollow and bbis_link_download.
+						'bbis_link' => array(
+							'type'          => 'link',
+							'label'         => __( 'Link', 'bb-image-stamper' ),
+							'placeholder'   => 'https://www.example.com',
+							'help'          => __( 'Makes the whole square clickable. Leave empty for no link.', 'bb-image-stamper' ),
+							'show_target'   => true,
+							'show_nofollow' => true,
+							'show_download' => true,
+							'connections'   => array( 'url' ),
+							'preview'       => array( 'type' => 'none' ),
 						),
 					),
 				),

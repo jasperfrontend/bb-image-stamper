@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: BB Image Stamper 0.2.9\n"
+"Project-Id-Version: BB Image Stamper 0.2.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bb-image-stamper\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T15:00:47+00:00\n"
+"POT-Creation-Date: 2026-12-07T15:36:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: bb-image-stamper\n"
@@ -187,8 +187,8 @@ msgid "Polygon"
 msgstr ""
 
 #: includes/class-bbis-assets.php:87
-#: modules/bbis-stack/bbis-stack.php:214
-#: modules/bbis-stack/bbis-stack.php:230
+#: modules/bbis-stack/bbis-stack.php:275
+#: modules/bbis-stack/bbis-stack.php:291
 msgid "Photo"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 
 #: includes/class-bbis-stacks.php:218
 #: includes/class-bbis-stacks.php:295
-#: modules/bbis-stack/bbis-stack.php:103
+#: modules/bbis-stack/bbis-stack.php:144
 msgid "Layers"
 msgstr ""
 
@@ -390,178 +390,187 @@ msgstr ""
 msgid "Stacked layers in a square: colours and photos cut into shapes, and text."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:107
+#: modules/bbis-stack/bbis-stack.php:148
 msgid "The first layer is at the back, the last one in front. Drag layers to restack them."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:111
-#: modules/bbis-stack/bbis-stack.php:173
-#: modules/bbis-stack/bbis-stack.php:176
+#: modules/bbis-stack/bbis-stack.php:152
+#: modules/bbis-stack/bbis-stack.php:234
+#: modules/bbis-stack/bbis-stack.php:237
 msgid "Layer"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:120
+#: modules/bbis-stack/bbis-stack.php:161
 msgid "Library"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:132
+#: modules/bbis-stack/bbis-stack.php:173
 msgid "Display"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:135
+#: modules/bbis-stack/bbis-stack.php:176
 msgid "Layout"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:139
+#: modules/bbis-stack/bbis-stack.php:180
 msgid "Max width"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:153
+#: modules/bbis-stack/bbis-stack.php:194
 msgid "Alignment"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:183
+#: modules/bbis-stack/bbis-stack.php:207
+#: modules/bbis-stack/bbis-stack.php:215
+msgid "Link"
+msgstr ""
+
+#: modules/bbis-stack/bbis-stack.php:217
+msgid "Makes the whole square clickable. Leave empty for no link."
+msgstr ""
+
+#: modules/bbis-stack/bbis-stack.php:244
 msgid "Type"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:186
-#: modules/bbis-stack/bbis-stack.php:241
-#: modules/bbis-stack/bbis-stack.php:245
+#: modules/bbis-stack/bbis-stack.php:247
+#: modules/bbis-stack/bbis-stack.php:302
+#: modules/bbis-stack/bbis-stack.php:306
 msgid "Shape"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:187
-#: modules/bbis-stack/bbis-stack.php:296
+#: modules/bbis-stack/bbis-stack.php:248
+#: modules/bbis-stack/bbis-stack.php:357
 msgid "Text"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:199
+#: modules/bbis-stack/bbis-stack.php:260
 msgid "Label"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:200
+#: modules/bbis-stack/bbis-stack.php:261
 msgid "For example: back pentagon, coral"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:201
+#: modules/bbis-stack/bbis-stack.php:262
 msgid "Only shown in the layer list."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:206
-#: modules/bbis-stack/bbis-stack.php:210
+#: modules/bbis-stack/bbis-stack.php:267
+#: modules/bbis-stack/bbis-stack.php:271
 msgid "Fill"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:213
-#: modules/bbis-stack/bbis-stack.php:223
-#: modules/bbis-stack/bbis-stack.php:373
-#: modules/bbis-stack/bbis-stack.php:389
+#: modules/bbis-stack/bbis-stack.php:274
+#: modules/bbis-stack/bbis-stack.php:284
+#: modules/bbis-stack/bbis-stack.php:434
+#: modules/bbis-stack/bbis-stack.php:450
 msgid "Colour"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:235
+#: modules/bbis-stack/bbis-stack.php:296
 msgid "Alt text"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:236
+#: modules/bbis-stack/bbis-stack.php:297
 msgid "Leave empty to use the photo's alt text from the media library."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:248
+#: modules/bbis-stack/bbis-stack.php:309
 msgid "Flat polygon"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:249
+#: modules/bbis-stack/bbis-stack.php:310
 msgid "Dodecahedron (3D)"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:250
+#: modules/bbis-stack/bbis-stack.php:311
 msgid "None (full square)"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:261
+#: modules/bbis-stack/bbis-stack.php:322
 msgid "Number of sides"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:272
+#: modules/bbis-stack/bbis-stack.php:333
 msgid "Show 3D edges"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:275
+#: modules/bbis-stack/bbis-stack.php:336
 msgid "No"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:276
+#: modules/bbis-stack/bbis-stack.php:337
 msgid "Yes"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:281
+#: modules/bbis-stack/bbis-stack.php:342
 msgid "Edge colour"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:288
+#: modules/bbis-stack/bbis-stack.php:349
 msgid "Edge width"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:300
-#: modules/bbis-stack/bbis-stack.php:369
+#: modules/bbis-stack/bbis-stack.php:361
+#: modules/bbis-stack/bbis-stack.php:430
 msgid "Heading"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:301
+#: modules/bbis-stack/bbis-stack.php:362
 msgid "Leave empty for no heading. It takes no space then."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:305
+#: modules/bbis-stack/bbis-stack.php:366
 msgid "Heading tag"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:311
-#: modules/bbis-stack/bbis-stack.php:385
+#: modules/bbis-stack/bbis-stack.php:372
+#: modules/bbis-stack/bbis-stack.php:446
 msgid "Paragraph"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:313
+#: modules/bbis-stack/bbis-stack.php:374
 msgid "Leave empty for no paragraph. It takes no space then."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:320
+#: modules/bbis-stack/bbis-stack.php:381
 msgid "Position"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:324
+#: modules/bbis-stack/bbis-stack.php:385
 msgid "Offsets and size are percentages of the square. For text, size is the width of the text block."
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:328
+#: modules/bbis-stack/bbis-stack.php:389
 msgid "Size"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:335
+#: modules/bbis-stack/bbis-stack.php:396
 msgid "Horizontal offset"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:342
+#: modules/bbis-stack/bbis-stack.php:403
 msgid "Vertical offset"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:349
+#: modules/bbis-stack/bbis-stack.php:410
 msgid "Rotation"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:356
+#: modules/bbis-stack/bbis-stack.php:417
 msgid "Opacity"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:366
+#: modules/bbis-stack/bbis-stack.php:427
 msgid "Text style"
 msgstr ""
 
-#: modules/bbis-stack/bbis-stack.php:379
-#: modules/bbis-stack/bbis-stack.php:395
+#: modules/bbis-stack/bbis-stack.php:440
+#: modules/bbis-stack/bbis-stack.php:456
 msgid "Typography"
 msgstr ""
 
-#: modules/bbis-stack/includes/frontend.php:26
+#: modules/bbis-stack/includes/frontend.php:36
 msgid "Add a layer: a colour or a photo cut into a shape, or text."
 msgstr ""

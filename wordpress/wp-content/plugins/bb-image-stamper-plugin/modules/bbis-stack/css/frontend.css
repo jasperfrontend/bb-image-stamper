@@ -8,6 +8,20 @@
 	vertical-align: top;
 }
 
+/* A linked square looks the same as an unlinked one: no theme link colour
+   or underline on its text. The extra class beats themes' a:hover rules. */
+.bbis-stamp-module a.bbis-stamp-wrap,
+.bbis-stamp-module a.bbis-stamp-wrap:hover,
+.bbis-stamp-module a.bbis-stamp-wrap:focus {
+	color: inherit;
+	text-decoration: none;
+}
+
+.bbis-stamp-module a.bbis-stamp-wrap:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
 /* The square. isolation keeps the layers in their own stacking context, so
    nothing outside the module can slide in between them. */
 .bbis-stack {
