@@ -210,6 +210,7 @@ class BBIS_Layers {
 		if ( ! is_object( $raw ) ) {
 			return null;
 		}
+		$raw = BBIS_Colors::connect( $raw );
 
 		// Missing keys fall back to the defaults. Empty values stay empty:
 		// numbers and selects are clamped below, and a cleared colour means
@@ -386,12 +387,16 @@ class BBIS_Layers {
 
 	/**
 	 * A colour without its alpha: see-through faces would show seams where
-	 * they overlap. Alpha inside a CSS variable cannot be removed.
+	 * they overlap. Alpha inside a CSS variable cannot be removed, so a
+	 * see-through global colour is replaced by its fallback, the same colour.
 	 *
 	 * @param string $color CSS colour from css_color().
 	 * @return string
 	 */
 	private static function opaque( $color ) {
+		if ( preg_match( '/^var\([^,]+,\s*(#(?:[0-9a-f]{4}|[0-9a-f]{8})|(?:rgb|hsl)a?\([^,]+,[^,]+,[^,]+,[^,]+\)|(?:rgb|hsl)a?\([^\/]+\/[^\/]+\))\)$/i', $color, $fallback ) ) {
+			$color = $fallback[1];
+		}
 		$rgb = self::rgb( $color );
 		if ( $rgb ) {
 			return vsprintf( '#%02x%02x%02x', $rgb );
@@ -753,6 +758,12 @@ class BBIS_Layers {
 			$out[ $key ] = is_array( $value ) ? self::clean_tree( $value, 3 ) : sanitize_text_field( (string) $value );
 		}
 
+		// Global colours, which Beaver Builder keeps beside the settings.
+		$connections = BBIS_Colors::clean( isset( $raw['connections'] ) ? $raw['connections'] : null );
+		if ( $connections ) {
+			$out['connections'] = $connections;
+		}
+
 		return $out;
 	}
 
@@ -924,13 +935,17 @@ class BBIS_Layers {
 	}
 
 	/**
-	 * A colour as people write it: lowercase hex, or rgba() with its alpha
-	 * as a percentage.
+	 * A colour as people write it: the name of a global colour, lowercase
+	 * hex, or rgba() with its alpha as a percentage.
 	 *
 	 * @param string $color CSS colour from css_color().
 	 * @return string
 	 */
 	private static function color_name( $color ) {
+		$name = BBIS_Colors::name( $color );
+		if ( '' !== $name ) {
+			return $name;
+		}
 		if ( preg_match( '/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/i', $color, $m ) ) {
 			$hex = sprintf( '#%02x%02x%02x', min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) );
 			/* translators: 1: hex colour, 2: alpha percentage */
@@ -951,8 +966,8 @@ class BBIS_Layers {
 
 	/**
 	 * A CSS colour from a Beaver Builder colour field: hex with or without #,
-	 * rgb(a) / hsl(a), or a CSS variable (global colours). Anything else
-	 * becomes an empty string.
+	 * rgb(a) / hsl(a), or a CSS variable (global colours), with or without
+	 * one of the others as its fallback. Anything else becomes an empty string.
 	 *
 	 * @param mixed $value Colour setting.
 	 * @return string
@@ -968,8 +983,8 @@ class BBIS_Layers {
 		if ( preg_match( '/^(rgba?|hsla?)\([0-9.,%\s\/deg]+\)$/i', $value ) ) {
 			return $value;
 		}
-		if ( preg_match( '/^var\(--[A-Za-z0-9_-]+\)$/', $value ) ) {
-			return $value;
+		if ( preg_match( '/^var\(--[A-Za-z0-9_-]+(?:\s*,\s*(#[0-9a-f]+|(?:rgb|hsl)a?\([^()]+\)))?\)$/i', $value, $m ) ) {
+			return ! isset( $m[1] ) || '' !== self::css_color( $m[1] ) ? $value : '';
 		}
 		return '';
 	}

@@ -26,6 +26,7 @@ define( 'BBIS_URL', plugin_dir_url( __FILE__ ) );
 define( 'BBIS_GITHUB_REPO', 'jasperfrontend/bb-image-stamper' );
 
 require_once BBIS_DIR . 'includes/class-bbis-stamps.php';
+require_once BBIS_DIR . 'includes/class-bbis-colors.php';
 require_once BBIS_DIR . 'includes/class-bbis-layers.php';
 require_once BBIS_DIR . 'includes/class-bbis-stacks.php';
 require_once BBIS_DIR . 'includes/class-bbis-ajax.php';
@@ -42,6 +43,7 @@ function bbis_load_textdomain() {
 }
 add_action( 'init', 'bbis_load_textdomain', 0 );
 
+BBIS_Colors::init();
 BBIS_Stacks::init();
 BBIS_Ajax::init();
 BBIS_Assets::init();

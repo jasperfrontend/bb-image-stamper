@@ -66,6 +66,27 @@
 	};
 
 	/**
+	 * Name of the global colour a layer's fill is connected to, or ''. See
+	 * BBIS_Colors in PHP. Beaver Builder has the names as HTML, with a prefix
+	 * and a swatch around them, and the name also in a title when it comes
+	 * from PHP.
+	 */
+	var globalColorName = function ( layer ) {
+		var connection = layer.connections && layer.connections.bbis_fill_color;
+		if ( 'string' === typeof connection ) {
+			connection = parse( connection ) || parse( connection.replace( /\\/g, '' ) );
+		}
+		var labels = window.FLBuilderConfig && window.FLBuilderConfig.globalColorLabels;
+		var html = connection && labels && labels[ connection.property ];
+		if ( ! html ) {
+			return '';
+		}
+		var label = $( '<div>' ).html( html );
+		var title = label.find( '.prefix' ).attr( 'title' );
+		return $.trim( title || label.find( '.prefix, .swatch' ).remove().end().text() );
+	};
+
+	/**
 	 * Short automatic label for a layer without one, shown in the layer
 	 * list: "Pentagon, #1daaff", "Dodecahedron, photo.jpg", "Hello world".
 	 */
@@ -89,7 +110,7 @@
 			: names[ sides ] || t( 'shapePolygon' );
 		var what = 'photo' === layer.bbis_fill
 			? ( layer.bbis_photo_src ? layer.bbis_photo_src.split( '/' ).pop() : t( 'photo' ) )
-			: ( layer.bbis_fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.bbis_fill_color ) ? '#' : '' ) + layer.bbis_fill_color : '' );
+			: globalColorName( layer ) || ( layer.bbis_fill_color ? ( /^[0-9a-f]{3,8}$/i.test( layer.bbis_fill_color ) ? '#' : '' ) + layer.bbis_fill_color : '' );
 		return short( what ? fill( t( 'autoLabel' ), [ shape, what ] ) : shape );
 	};
 

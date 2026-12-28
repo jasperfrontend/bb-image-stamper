@@ -179,16 +179,31 @@
 			return f ? f.value : '';
 		},
 
+		/**
+		 * The value of a colour field. A global colour is stored beside the
+		 * field instead of in it (see BBIS_Colors in PHP), and Beaver Builder
+		 * shows it with a swatch, which has its current colour.
+		 */
+		colorField: function ( name ) {
+			var connection = this.form.querySelector( '[name="connections[][' + name + ']"]' );
+			if ( connection && connection.value ) {
+				var field = connection.closest( '.fl-field' );
+				var swatch = field && field.querySelector( '.fl-field-connection-label .swatch' );
+				return swatch ? swatch.style.backgroundColor : '';
+			}
+			return cssColor( this.field( name ) );
+		},
+
 		readLayer: function () {
 			this.layer = {
 				fill: this.field( 'bbis_fill' ) || 'color',
-				color: cssColor( this.field( 'bbis_fill_color' ) ),
+				color: this.colorField( 'bbis_fill_color' ),
 				photo: parseInt( this.field( 'bbis_photo' ), 10 ) || 0,
 				shape: this.field( 'bbis_shape' ) || 'polygon',
 				sides: this.field( 'bbis_sides' ),
 				light: this.field( 'bbis_light' ),
-				lightShadow: cssColor( this.field( 'bbis_light_shadow' ) ),
-				lightColor: cssColor( this.field( 'bbis_light_color' ) ),
+				lightShadow: this.colorField( 'bbis_light_shadow' ),
+				lightColor: this.colorField( 'bbis_light_color' ),
 				lightAngle: this.field( 'bbis_light_angle' )
 			};
 		},

@@ -64,6 +64,10 @@ Photo layers and dodecahedron layers show an editor in the layer settings. Pick 
 
 Arrow keys work on the preview as well (hold Shift for bigger steps). Changes apply right away; there is nothing extra to press. The **Show 3D edges** setting draws the visible edges of the dodecahedron, in any colour and width.
 
+### Global colours
+
+Every colour field of a layer can use one of Beaver Builder's global colours: open the colour picker and choose one under **Presets**. When the global colour changes, every stack that uses it follows, also stacks in the library. Remove the global colour with the cross in the field to get a normal colour again. If a global colour is deleted, the layer goes back to the colour the field had before.
+
 ### Lighting the dodecahedron
 
 A dodecahedron with a colour fill can have a light, so every visible face gets its own shade. Set **Light** to Yes under **Shape**:
@@ -170,7 +174,8 @@ For photos, the image size is picked automatically: the smallest registered size
 - While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a layer setting with the same name as a module setting overwrites it. A layer field named `type` once replaced the module's own type, and the module disappeared from the preview. Beaver Builder's field reference reserves `type` and `connection`; every name here has the `bbis_` prefix, so no layer setting can collide with a module setting.
 - Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `bbis_photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
-- Global colours are CSS variables that Beaver Builder only defines in the layout's iframe, so the editor looks them up there to draw them on its canvas. The colour fields do not support picking a global colour yet, only a typed variable.
+- Global colours are CSS variables that Beaver Builder only defines in the layout's iframe, so the editor looks them up there to draw them on its canvas.
+- A picked global colour is a Beaver Builder field connection: the layer's `connections` setting holds the colour's ID, and the field keeps its old value. `BBIS_Colors` turns connections into colours itself, because Beaver Builder skips the connections of a repeated form when its first item has none, and because library previews in wp-admin never pass through Beaver Builder. The result is the colour's CSS variable with its current value as the fallback, as wp-admin does not define the variables.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
 
 ### Ajax endpoints
@@ -311,7 +316,6 @@ Planned:
 
 Smaller items:
 
-- **Global colours in the colour fields.** Beaver Builder stores a picked global colour as a field connection, which the layer's colour fields and the library do not support yet.
 - **More room to edit.** In Beaver Builder's default panel size the editor fills the visible area. A larger pop-out editor would help.
 - **Image resolution.** The 1200 pixel target for picking an image size is a first guess and may need tuning, or a setting.
 
