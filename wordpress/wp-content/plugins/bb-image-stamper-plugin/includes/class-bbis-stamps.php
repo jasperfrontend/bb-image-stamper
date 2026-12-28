@@ -27,6 +27,20 @@ class BBIS_Stamps {
 	const MAX_FACES          = 6;
 
 	/**
+	 * Decodes a layer's `bbis_stamp` setting. After a save, Beaver Builder
+	 * hands the settings back with extra backslashes until the builder is
+	 * reloaded. Stamp data is only numbers and fixed keys, so it never has
+	 * backslashes of its own and they can all go.
+	 *
+	 * @param string $json Setting value.
+	 * @return array|null
+	 */
+	public static function decode( $json ) {
+		$data = json_decode( str_replace( '\\', '', (string) $json ), true );
+		return is_array( $data ) ? $data : null;
+	}
+
+	/**
 	 * Sanitizes whatever parts of stamp data are present, without requiring
 	 * any of them: the editor's result (crop, pose, outline, edges, faces)
 	 * may be missing until the editor has been used. Coordinates are

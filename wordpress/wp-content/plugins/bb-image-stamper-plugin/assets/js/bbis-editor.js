@@ -86,8 +86,15 @@
 	 */
 	function Editor( el ) {
 		var stored = {};
+		var input = el.querySelector( '.bbis-stamp-data' );
+		// After a save, Beaver Builder hands the value back with extra
+		// backslashes, see BBIS_Stamps::decode() in PHP. Without this the
+		// editor would start from the default pose and overwrite the real one.
+		if ( -1 !== input.value.indexOf( '\\' ) ) {
+			input.value = input.value.replace( /\\/g, '' );
+		}
 		try {
-			stored = JSON.parse( el.querySelector( '.bbis-stamp-data' ).value || '{}' ) || {};
+			stored = JSON.parse( input.value || '{}' ) || {};
 		} catch ( e ) {
 			stored = {};
 		}
@@ -96,7 +103,7 @@
 		this.form = el.closest( 'form' ) || document;
 		this.q = function ( sel ) { return el.querySelector( sel ); };
 
-		this.input = this.q( '.bbis-stamp-data' );
+		this.input = input;
 		this.stage = this.q( '.bbis-stage' );
 		this.canvas = this.q( '.bbis-canvas' );
 		this.ctx = this.canvas.getContext( '2d' );

@@ -249,7 +249,7 @@ class BBIS_Layers {
 
 		$data = $get( 'bbis_stamp' );
 		if ( is_string( $data ) && '' !== $data ) {
-			$data = json_decode( $data, true );
+			$data = BBIS_Stamps::decode( $data );
 		}
 		$data = BBIS_Stamps::sanitize_parts( is_object( $data ) ? json_decode( wp_json_encode( $data ), true ) : $data );
 
@@ -729,7 +729,7 @@ class BBIS_Layers {
 		$out['bbis_photo_src'] = $out['bbis_photo'] ? (string) wp_get_attachment_image_url( (int) $out['bbis_photo'], 'full' ) : '';
 
 		if ( '' !== $out['bbis_stamp'] ) {
-			$parts = BBIS_Stamps::sanitize_parts( json_decode( $out['bbis_stamp'], true ) );
+			$parts = BBIS_Stamps::sanitize_parts( BBIS_Stamps::decode( $out['bbis_stamp'] ) );
 			$keep  = array( 'shape' => $parts['shape'] );
 			if ( $parts['crop'] ) {
 				$keep['crop'] = $parts['crop'];
