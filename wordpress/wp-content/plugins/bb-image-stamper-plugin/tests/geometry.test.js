@@ -89,6 +89,34 @@ test( 'hull is convex, bounded, and its corners are exactly the silhouette-edge 
 	[ ...sizes ].forEach( ( n ) => assert.ok( n >= 6 && n <= 12, `hull size ${ n }` ) );
 } );
 
+test( 'visible faces: 4 to 6 pentagons with unit normals, inside the outline', () => {
+	const inHull = ( p, hull ) => {
+		// The hull's winding is fixed, so an inside point is on the same side of every edge.
+		const sides = hull.map( ( a, k ) => {
+			const b = hull[ ( k + 1 ) % hull.length ];
+			return ( b[ 0 ] - a[ 0 ] ) * ( p[ 1 ] - a[ 1 ] ) - ( b[ 1 ] - a[ 1 ] ) * ( p[ 0 ] - a[ 0 ] );
+		} );
+		return sides.every( ( s ) => s >= -1e-9 ) || sides.every( ( s ) => s <= 1e-9 );
+	};
+	// Seeded, so a failure can be repeated.
+	let seed = 12345;
+	const random = () => {
+		seed = ( seed * 16807 ) % 2147483647;
+		return seed / 2147483647;
+	};
+	for ( let i = 0; i < 200; i++ ) {
+		const q = G.quat.normalize( [ random() - 0.5, random() - 0.5, random() - 0.5, random() - 0.5 ] );
+		const { visibleFaces, hull } = G.project( { q, cx: 0.5, cy: 0.5, r: 0.47 } );
+		assert.ok( visibleFaces.length >= 4 && visibleFaces.length <= 6, `${ visibleFaces.length } faces at i=${ i }` );
+		visibleFaces.forEach( ( f ) => {
+			assert.equal( f.p.length, 5 );
+			assert.equal( f.n.length, 3 );
+			assert.ok( close( Math.hypot( ...f.n ), 1 ) );
+			f.p.forEach( ( p ) => assert.ok( inHull( p, hull ), `corner outside the outline at i=${ i }` ) );
+		} );
+	}
+} );
+
 test( 'face-on view: 6 visible faces (20 edges) and a 10-corner outline', () => {
 	// Rotate so face 0's normal points at the camera (+z).
 	const n = G.FACES[ 0 ].normal;

@@ -37,7 +37,8 @@ test( 'DEFAULT_SOLID matches the geometry for its stored pose', () => {
 		r: number( shapeText, 'r' ),
 	};
 	const polygon = tuples( section( 'polygon', 'edges' ) );
-	const edges = tuples( section( 'edges' ) );
+	const edges = tuples( section( 'edges', 'faces' ) );
+	const faces = tuples( section( 'faces' ) );
 	const projected = G.project( shape );
 
 	assert.strictEqual( polygon.length, projected.hull.length, 'outline corner count' );
@@ -48,6 +49,16 @@ test( 'DEFAULT_SOLID matches the geometry for its stored pose', () => {
 	assert.strictEqual( edges.length, projected.visibleEdges.length, 'visible edge count' );
 	projected.visibleEdges.forEach( ( e, i ) => {
 		e.forEach( ( v, j ) => assert.ok( Math.abs( v - edges[ i ][ j ] ) < 1e-3, 'edge ' + i ) );
+	} );
+
+	// Every face is five corners followed by its normal.
+	assert.strictEqual( faces.length, projected.visibleFaces.length * 6, 'visible face count' );
+	projected.visibleFaces.forEach( ( f, i ) => {
+		f.p.concat( [ f.n ] ).forEach( ( t, j ) => {
+			const stored = faces[ i * 6 + j ];
+			assert.strictEqual( stored.length, t.length, 'face ' + i );
+			t.forEach( ( v, k ) => assert.ok( Math.abs( v - stored[ k ] ) < 1e-3, 'face ' + i ) );
+		} );
 	} );
 
 	// It must fit the square, so a solid layer at 100% stays inside its box.

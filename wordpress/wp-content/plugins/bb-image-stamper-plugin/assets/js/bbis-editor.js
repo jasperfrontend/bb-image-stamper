@@ -451,6 +451,9 @@
 				var geo = G.project( this.shape );
 				data.polygon = geo.hull.map( function ( p ) { return [ round( p[ 0 ] ), round( p[ 1 ] ) ]; } );
 				data.edges = geo.visibleEdges.map( function ( e ) { return e.map( round ); } );
+				data.faces = geo.visibleFaces.map( function ( f ) {
+					return { p: f.p.map( function ( p ) { return p.map( round ); } ), n: f.n.map( round ) };
+				} );
 			}
 
 			var value = JSON.stringify( data );

@@ -90,6 +90,28 @@ class BBIS_Layers {
 			array( 0.6066, 0.3862, 0.6574, 0.0979 ),
 			array( 0.6066, 0.3862, 0.826, 0.6727 ),
 		),
+		'faces'   => array(
+			array(
+				'p' => array( array( 0.0995, 0.2733 ), array( 0.0506, 0.4657 ), array( 0.1306, 0.7814 ), array( 0.2459, 0.8386 ), array( 0.2314, 0.4994 ) ),
+				'n' => array( -0.8928, -0.1837, 0.4113 ),
+			),
+			array(
+				'p' => array( array( 0.5975, 0.9355 ), array( 0.6381, 0.9218 ), array( 0.8493, 0.6978 ), array( 0.9753, 0.5363 ), array( 0.826, 0.6727 ) ),
+				'n' => array( 0.7252, -0.6613, 0.1916 ),
+			),
+			array(
+				'p' => array( array( 0.6574, 0.0979 ), array( 0.3518, 0.0475 ), array( 0.0995, 0.2733 ), array( 0.2314, 0.4994 ), array( 0.6066, 0.3862 ) ),
+				'n' => array( -0.2748, 0.594, 0.7561 ),
+			),
+			array(
+				'p' => array( array( 0.6066, 0.3862 ), array( 0.2314, 0.4994 ), array( 0.2459, 0.8386 ), array( 0.5975, 0.9355 ), array( 0.826, 0.6727 ) ),
+				'n' => array( 0.0036, -0.4078, 0.9131 ),
+			),
+			array(
+				'p' => array( array( 0.6066, 0.3862 ), array( 0.826, 0.6727 ), array( 0.9753, 0.5363 ), array( 0.877, 0.2128 ), array( 0.6574, 0.0979 ) ),
+				'n' => array( 0.7252, 0.2987, 0.6204 ),
+			),
+		),
 	);
 
 	/** Heading tags a text layer may use. */
@@ -102,26 +124,30 @@ class BBIS_Layers {
 	 */
 	public static function defaults() {
 		return array(
-			'bbis_layer_type'  => 'stamp',
-			'bbis_label'       => '',
-			'bbis_fill'        => 'color',
-			'bbis_fill_color'  => 'a8c5c0',
-			'bbis_photo'       => '',
-			'bbis_alt'         => '',
-			'bbis_shape'       => 'polygon',
-			'bbis_sides'       => '5',
-			'bbis_stamp'       => '',
-			'bbis_show_edges'  => 'no',
-			'bbis_edge_color'  => 'ffffff',
-			'bbis_edge_width'  => '2',
-			'bbis_heading'     => '',
-			'bbis_heading_tag' => 'h2',
-			'bbis_text'        => '',
-			'bbis_size'        => '100',
-			'bbis_offset_x'    => '0',
-			'bbis_offset_y'    => '0',
-			'bbis_rotation'    => '0',
-			'bbis_opacity'     => '100',
+			'bbis_layer_type'   => 'stamp',
+			'bbis_label'        => '',
+			'bbis_fill'         => 'color',
+			'bbis_fill_color'   => 'a8c5c0',
+			'bbis_photo'        => '',
+			'bbis_alt'          => '',
+			'bbis_shape'        => 'polygon',
+			'bbis_sides'        => '5',
+			'bbis_stamp'        => '',
+			'bbis_light'        => 'no',
+			'bbis_light_shadow' => '',
+			'bbis_light_color'  => '',
+			'bbis_light_angle'  => '135',
+			'bbis_show_edges'   => 'no',
+			'bbis_edge_color'   => 'ffffff',
+			'bbis_edge_width'   => '2',
+			'bbis_heading'      => '',
+			'bbis_heading_tag'  => 'h2',
+			'bbis_text'         => '',
+			'bbis_size'         => '100',
+			'bbis_offset_x'     => '0',
+			'bbis_offset_y'     => '0',
+			'bbis_rotation'     => '0',
+			'bbis_opacity'      => '100',
 		);
 	}
 
@@ -543,6 +569,10 @@ class BBIS_Layers {
 			if ( count( $parts['polygon'] ) >= 3 ) {
 				$keep['polygon'] = $parts['polygon'];
 				$keep['edges']   = $parts['edges'];
+				// Absent in layers from 0.2.10 and older, which render flat.
+				if ( $parts['faces'] ) {
+					$keep['faces'] = $parts['faces'];
+				}
 			}
 			$out['bbis_stamp'] = self::json( $keep );
 		}

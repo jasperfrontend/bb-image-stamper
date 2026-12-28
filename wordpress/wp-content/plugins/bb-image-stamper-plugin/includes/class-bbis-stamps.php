@@ -1,7 +1,7 @@
 <?php
 /**
- * Stamp data: a photo's square crop plus a 3D shape's pose, outline and
- * edges, all as fractions. Layers store it as the editor's result
+ * Stamp data: a photo's square crop plus a 3D shape's pose, outline, edges
+ * and visible faces, all as fractions. Layers store it as the editor's result
  * (`bbis_stamp`). Also image helpers shared by the renderer and the editor.
  *
  * Stamp data never touches the media library. The layer references its
@@ -24,16 +24,18 @@ class BBIS_Stamps {
 	/** Upper bounds keep stored data small and rendering predictable. */
 	const MAX_POLYGON_POINTS = 32;
 	const MAX_EDGES          = 30;
+	const MAX_FACES          = 6;
 
 	/**
 	 * Sanitizes whatever parts of stamp data are present, without requiring
-	 * any of them: the editor's result (crop, pose, outline, edges) may be
-	 * missing until the editor has been used. Coordinates are fractions:
-	 * crop is relative to the full photo, polygon and edges to the square
-	 * crop.
+	 * any of them: the editor's result (crop, pose, outline, edges, faces)
+	 * may be missing until the editor has been used. Coordinates are
+	 * fractions: crop is relative to the full photo, polygon, edges and the
+	 * corners of faces to the square crop. A face also has its normal, the
+	 * direction it looks in, with y pointing up.
 	 *
 	 * @param mixed $raw Raw data.
-	 * @return array {crop: array|null, shape: array, polygon: array, edges: array}
+	 * @return array {crop: array|null, shape: array, polygon: array, edges: array, faces: array}
 	 */
 	public static function sanitize_parts( $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
@@ -88,11 +90,60 @@ class BBIS_Stamps {
 			}
 		}
 
+		$faces = array();
+		if ( isset( $raw['faces'] ) && is_array( $raw['faces'] ) ) {
+			foreach ( array_slice( $raw['faces'], 0, self::MAX_FACES ) as $face ) {
+				$face = self::sanitize_face( $face );
+				if ( $face ) {
+					$faces[] = $face;
+				}
+			}
+		}
+
 		return array(
 			'crop'    => $crop,
 			'shape'   => $shape,
 			'polygon' => $polygon,
 			'edges'   => $edges,
+			'faces'   => $faces,
+		);
+	}
+
+	/**
+	 * Sanitizes one visible face: exactly five corners and a normal of three
+	 * numbers.
+	 *
+	 * @param mixed $face Raw face.
+	 * @return array|null {p: array, n: array}, or null when it is not valid.
+	 */
+	private static function sanitize_face( $face ) {
+		if ( ! is_array( $face ) || ! isset( $face['p'], $face['n'] ) || ! is_array( $face['p'] ) || ! is_array( $face['n'] ) ) {
+			return null;
+		}
+		if ( 5 !== count( $face['p'] ) || 3 !== count( $face['n'] ) ) {
+			return null;
+		}
+
+		$points = array();
+		foreach ( $face['p'] as $point ) {
+			if ( ! is_array( $point ) || 2 !== count( $point ) ) {
+				return null;
+			}
+			$point    = array_values( $point );
+			$points[] = array( self::clamp( $point[0], -1, 2 ), self::clamp( $point[1], -1, 2 ) );
+		}
+
+		$normal = array();
+		foreach ( $face['n'] as $v ) {
+			if ( ! is_numeric( $v ) ) {
+				return null;
+			}
+			$normal[] = self::clamp( $v, -1, 1 );
+		}
+
+		return array(
+			'p' => $points,
+			'n' => $normal,
 		);
 	}
 

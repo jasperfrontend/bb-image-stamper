@@ -151,7 +151,11 @@
 	/**
 	 * Projects a shape into the unit square.
 	 *
-	 * @return {{points: number[][], hull: number[][], visibleEdges: number[][], hiddenEdges: number[][]}}
+	 * Each visible face has its five projected corners `p` in winding order (y
+	 * down, like all projected points) and its rotated outward normal `n`,
+	 * which stays in 3D space, where y points up.
+	 *
+	 * @return {{points: number[][], hull: number[][], visibleEdges: number[][], hiddenEdges: number[][], visibleFaces: {p: number[][], n: number[]}[]}}
 	 */
 	function project( shape ) {
 		var q = quat.normalize( shape.q || quat.identity() );
@@ -163,10 +167,15 @@
 			return [ shape.cx + shape.r * p[ 0 ] * f, shape.cy - shape.r * p[ 1 ] * f ];
 		} );
 
+		var visibleFaces = [];
 		var faceVisible = FACES.map( function ( face ) {
 			var n = quat.rotate( q, face.normal );
 			var c = quat.rotate( q, face.center );
-			return dot( n, sub( cam, c ) ) > 1e-9;
+			var visible = dot( n, sub( cam, c ) ) > 1e-9;
+			if ( visible ) {
+				visibleFaces.push( { p: face.vertices.map( function ( i ) { return points[ i ]; } ), n: n } );
+			}
+			return visible;
 		} );
 
 		var visibleEdges = [], hiddenEdges = [];
@@ -179,7 +188,8 @@
 			points: points,
 			hull: convexHull( points ),
 			visibleEdges: visibleEdges,
-			hiddenEdges: hiddenEdges
+			hiddenEdges: hiddenEdges,
+			visibleFaces: visibleFaces
 		};
 	}
 
