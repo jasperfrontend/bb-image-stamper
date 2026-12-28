@@ -114,6 +114,21 @@ class BBIS_Layers {
 		),
 	);
 
+	/**
+	 * The light on a dodecahedron. LIGHT_HEIGHT is how far the light stands
+	 * towards the viewer (0 = from the side, 1 = straight from the front).
+	 * SHADE_MIN and SHADE_MAX are the dot products of face and light that give
+	 * the full shadow and the full light colour. All three were chosen by eye.
+	 * assets/js/bbis-geometry.js has the same rule and the same numbers.
+	 */
+	const LIGHT_HEIGHT = 0.48;
+	const SHADE_MIN    = -0.62;
+	const SHADE_MAX    = 0.88;
+
+	/** How much black or white goes into the fill colour when no shadow or light colour is set. */
+	const AUTO_SHADOW = 0.4;
+	const AUTO_LIGHT  = 0.5;
+
 	/** Heading tags a text layer may use. */
 	const HEADING_TAGS = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div' );
 
@@ -257,10 +272,27 @@ class BBIS_Layers {
 				$layer['solid']   = $data['shape'];
 				$layer['outline'] = $data['polygon'];
 				$layer['edges']   = $data['edges'];
+				$faces            = $data['faces'];
 			} else {
 				$layer['solid']   = self::DEFAULT_SOLID['shape'];
 				$layer['outline'] = self::DEFAULT_SOLID['polygon'];
 				$layer['edges']   = self::DEFAULT_SOLID['edges'];
+				$faces            = self::DEFAULT_SOLID['faces'];
+			}
+			// A stored outline without faces comes from 0.2.10 or older. It
+			// stays flat until the layer is opened in the editor.
+			if ( 'color' === $layer['fill'] && 'yes' === $get( 'bbis_light' ) && $faces ) {
+				$layer['light_angle'] = self::number( $get( 'bbis_light_angle' ), -360, 360, 135 );
+				$layer['faces']       = $faces;
+				$layer['shades']      = self::shades(
+					$faces,
+					self::css_color( $get( 'bbis_light_shadow' ) ),
+					$layer['color'],
+					self::css_color( $get( 'bbis_light_color' ) ),
+					// props() turns the whole layer clockwise and light angles run
+					// counter-clockwise, so this keeps the light in place.
+					$layer['light_angle'] + $layer['rotation']
+				);
 			}
 			$layer['show_edges'] = 'yes' === $get( 'bbis_show_edges' );
 			$layer['edge_color'] = self::css_color( $get( 'bbis_edge_color' ) );
@@ -277,6 +309,117 @@ class BBIS_Layers {
 		}
 
 		return $layer;
+	}
+
+	/**
+	 * One colour per face, on a scale from shadow through middle to light.
+	 *
+	 * @param array[] $faces  Visible faces, each with its normal as `n`.
+	 * @param string  $shadow CSS colour, or '' for a darker middle colour.
+	 * @param string  $middle CSS colour.
+	 * @param string  $light  CSS colour, or '' for a lighter middle colour.
+	 * @param float   $angle  Direction of the light in degrees, counter-clockwise from the right.
+	 * @return string[]
+	 */
+	private static function shades( $faces, $shadow, $middle, $light, $angle ) {
+		$middle = self::opaque( $middle );
+		$shadow = '' !== $shadow ? self::opaque( $shadow ) : self::mix_colors( $middle, '#000000', self::AUTO_SHADOW );
+		$light  = '' !== $light ? self::opaque( $light ) : self::mix_colors( $middle, '#ffffff', self::AUTO_LIGHT );
+		$vector = self::light_vector( $angle );
+
+		$shades = array();
+		foreach ( $faces as $face ) {
+			$place    = self::face_place( $face['n'], $vector );
+			$shades[] = $place < 0.5
+				? self::mix_colors( $shadow, $middle, $place * 2 )
+				: self::mix_colors( $middle, $light, $place * 2 - 1 );
+		}
+		return $shades;
+	}
+
+	/**
+	 * Unit vector pointing at the light. Like the normals of faces it has y
+	 * pointing up.
+	 *
+	 * @param float $angle Degrees, counter-clockwise from the right.
+	 * @return float[]
+	 */
+	private static function light_vector( $angle ) {
+		$a    = deg2rad( $angle );
+		$flat = sqrt( 1 - self::LIGHT_HEIGHT * self::LIGHT_HEIGHT );
+		return array( cos( $a ) * $flat, sin( $a ) * $flat, self::LIGHT_HEIGHT );
+	}
+
+	/**
+	 * Where a face sits between full shadow (0) and full light (1).
+	 *
+	 * @param float[] $normal Direction the face looks in.
+	 * @param float[] $light  Direction of the light.
+	 * @return float
+	 */
+	private static function face_place( $normal, $light ) {
+		$dot = $normal[0] * $light[0] + $normal[1] * $light[1] + $normal[2] * $light[2];
+		return max( 0.0, min( 1.0, ( $dot - self::SHADE_MIN ) / ( self::SHADE_MAX - self::SHADE_MIN ) ) );
+	}
+
+	/**
+	 * Mixes two opaque colours. Colours PHP cannot read (CSS variables,
+	 * hsl()) are left to the browser.
+	 *
+	 * @param string $a CSS colour.
+	 * @param string $b CSS colour.
+	 * @param float  $t Share of $b, 0..1.
+	 * @return string
+	 */
+	private static function mix_colors( $a, $b, $t ) {
+		$ra = self::rgb( $a );
+		$rb = self::rgb( $b );
+		if ( ! $ra || ! $rb ) {
+			return sprintf( 'color-mix(in srgb, %s, %s %s%%)', $a, $b, number_format( $t * 100, 2, '.', '' ) );
+		}
+		$out = '#';
+		foreach ( array( 0, 1, 2 ) as $i ) {
+			$out .= sprintf( '%02x', (int) round( $ra[ $i ] * ( 1 - $t ) + $rb[ $i ] * $t ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * A colour without its alpha: see-through faces would show seams where
+	 * they overlap. Alpha inside a CSS variable cannot be removed.
+	 *
+	 * @param string $color CSS colour from css_color().
+	 * @return string
+	 */
+	private static function opaque( $color ) {
+		$rgb = self::rgb( $color );
+		if ( $rgb ) {
+			return vsprintf( '#%02x%02x%02x', $rgb );
+		}
+		if ( preg_match( '/^(rgb|hsl)a?\(/i', $color, $name ) && preg_match_all( '/[\d.]+(?:deg|%)?/i', $color, $parts ) >= 3 ) {
+			return strtolower( $name[1] ) . '(' . implode( ', ', array_slice( $parts[0], 0, 3 ) ) . ')';
+		}
+		return $color;
+	}
+
+	/**
+	 * Red, green and blue (0..255) of a hex or rgb() colour, without alpha.
+	 *
+	 * @param string $color CSS colour.
+	 * @return int[]|null Null when the colour is written another way.
+	 */
+	private static function rgb( $color ) {
+		if ( preg_match( '/^#([0-9a-f]{3,8})$/i', $color, $m ) ) {
+			$h = $m[1];
+			if ( strlen( $h ) < 6 ) {
+				$h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+			}
+			return array( hexdec( substr( $h, 0, 2 ) ), hexdec( substr( $h, 2, 2 ) ), hexdec( substr( $h, 4, 2 ) ) );
+		}
+		if ( preg_match( '/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,\/]\s*[\d.]+%?\s*)?\)$/i', $color, $m ) ) {
+			return array( min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) );
+		}
+		return null;
 	}
 
 	/**
@@ -360,6 +503,8 @@ class BBIS_Layers {
 					'show_edges'    => ! empty( $layer['show_edges'] ),
 					'edge_color'    => isset( $layer['edge_color'] ) ? $layer['edge_color'] : '',
 					'edge_width'    => isset( $layer['edge_width'] ) ? $layer['edge_width'] : 0,
+					'faces'         => isset( $layer['faces'] ) ? $layer['faces'] : array(),
+					'shades'        => isset( $layer['shades'] ) ? $layer['shades'] : array(),
 					'alt'           => $layer['alt'],
 				)
 			);
@@ -373,7 +518,7 @@ class BBIS_Layers {
 	/**
 	 * Renders one stamp as an inline SVG in the 0..VIEWBOX square: a colour
 	 * or a photo, clipped to an outline when there is one, plus optional
-	 * edge lines.
+	 * shaded faces and edge lines.
 	 *
 	 * @param array $args {
 	 *     @type string     $id            Unique id prefix (clip path ids derive from it).
@@ -386,6 +531,8 @@ class BBIS_Layers {
 	 *     @type bool       $show_edges    Draw the edges.
 	 *     @type string     $edge_color    CSS colour of the edges.
 	 *     @type float      $edge_width    Edge width in CSS pixels.
+	 *     @type array      $faces         Faces of a lit solid with a colour fill, corners as fractions in `p`.
+	 *     @type string[]   $shades        CSS colour of each face.
 	 *     @type string     $alt           Accessible label. For photos it falls back to the attachment's alt text.
 	 *     @type int        $target        Desired pixels across the crop, used to pick an image size.
 	 *     @type string     $class         Class of the svg element.
@@ -406,6 +553,8 @@ class BBIS_Layers {
 				'show_edges'    => false,
 				'edge_color'    => '#ffffff',
 				'edge_width'    => 2,
+				'faces'         => array(),
+				'shades'        => array(),
 				'alt'           => '',
 				'target'        => 1200,
 				'class'         => 'bbis-stamp',
@@ -416,11 +565,7 @@ class BBIS_Layers {
 		$clip_id = sanitize_html_class( $args['id'] ) . '-clip';
 		$points  = '';
 		if ( is_array( $args['outline'] ) && count( $args['outline'] ) >= 3 ) {
-			$pairs = array();
-			foreach ( $args['outline'] as $p ) {
-				$pairs[] = BBIS_Stamps::fmt( $p[0] * $vb ) . ',' . BBIS_Stamps::fmt( $p[1] * $vb );
-			}
-			$points = implode( ' ', $pairs );
+			$points = self::svg_points( $args['outline'] );
 		}
 
 		$alt  = trim( (string) $args['alt'] );
@@ -456,6 +601,15 @@ class BBIS_Layers {
 			$body .= '' !== $points
 				? '<polygon class="bbis-fill" points="' . esc_attr( $points ) . '" fill="' . esc_attr( $args['color'] ) . '"/>'
 				: '<rect class="bbis-fill" width="' . $vb . '" height="' . $vb . '" fill="' . esc_attr( $args['color'] ) . '"/>';
+			foreach ( $args['faces'] as $i => $face ) {
+				// The stroke in the face's own colour closes the hairline gaps
+				// that antialiasing leaves between neighbouring faces.
+				$body .= sprintf(
+					'<polygon class="bbis-face" points="%1$s" fill="%2$s" stroke="%2$s" stroke-width="1.5" stroke-linejoin="round"/>',
+					esc_attr( self::svg_points( $face['p'] ) ),
+					esc_attr( $args['shades'][ $i ] )
+				);
+			}
 		}
 
 		if ( $args['show_edges'] && ! empty( $args['edges'] ) && (float) $args['edge_width'] > 0 ) {
@@ -475,6 +629,20 @@ class BBIS_Layers {
 		$svg .= ( 'photo' === $args['fill'] && '' !== $alt ) ? ' role="img" aria-label="' . esc_attr( $alt ) . '"' : ' aria-hidden="true" focusable="false"';
 		$svg .= '>' . $body . '</svg>';
 		return $svg;
+	}
+
+	/**
+	 * Points as the value of an SVG `points` attribute.
+	 *
+	 * @param array[] $points Points as fractions of the square.
+	 * @return string
+	 */
+	private static function svg_points( $points ) {
+		$pairs = array();
+		foreach ( $points as $p ) {
+			$pairs[] = BBIS_Stamps::fmt( $p[0] * BBIS_Stamps::VIEWBOX ) . ',' . BBIS_Stamps::fmt( $p[1] * BBIS_Stamps::VIEWBOX );
+		}
+		return implode( ' ', $pairs );
 	}
 
 	/**
