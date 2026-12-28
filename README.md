@@ -64,6 +64,15 @@ Photo layers and dodecahedron layers show an editor in the layer settings. Pick 
 
 Arrow keys work on the preview as well (hold Shift for bigger steps). Changes apply right away; there is nothing extra to press. The **Show 3D edges** setting draws the visible edges of the dodecahedron, in any colour and width.
 
+### Lighting the dodecahedron
+
+A dodecahedron with a colour fill can have a light, so every visible face gets its own shade. Set **Light** to Yes under **Shape**:
+
+- **Shadow colour** and **Light colour** are the two ends of the scale, with the fill colour in the middle. Leave them empty for a darker and a lighter version of the fill colour.
+- **Light direction** is an angle in degrees: 135 is top left, 90 is top, 0 is right. The light stays where it is when the layer is rotated.
+
+A lit dodecahedron ignores transparency in its colours. Use **Opacity** on the **Position** tab instead. Dodecahedrons made before 0.3.0 can be lit too.
+
 ### The stack library
 
 The **Library** section under the layer list saves and loads whole stacks.
@@ -106,6 +115,15 @@ Each frame the vertices are rotated and projected with a mild perspective onto t
 
 The same file runs in the browser and in Node, which is how it is tested.
 
+### Light
+
+Every visible face has a normal, the direction it looks in. The better that lines up with the direction of the light, the further the face moves from the shadow colour, through the fill colour, to the light colour. `BBIS_Layers::shades()` does this for the page and `BBISGeometry.shades()` for the editor's canvas, with the same numbers; `tests/light.test.js` checks that.
+
+- Normals and light angles have y pointing up, so angles run counter-clockwise. Projected points have y pointing down.
+- CSS rotates the whole layer clockwise, so the page adds the layer's rotation to the light angle. The canvas does not show that rotation and leaves it out.
+- Colours that PHP cannot read, such as CSS variables, are mixed by the browser with `color-mix()`.
+- Each face has a thin stroke in its own colour, which closes the hairline gaps between neighbouring faces.
+
 ### Stored data
 
 Every name the plugin stores or sends starts with `bbis_` (`BBIS_Layers::PREFIX`): module settings, layer settings, tab and section IDs, and ajax parameters. Beaver Builder's own forms use plain names like `text`, `size` and `photo`, and its preview merges an open layer form into the module's settings (see below), so an unprefixed name can overwrite someone else's.
@@ -117,13 +135,16 @@ The module stores its layers in the `bbis_layers` setting, as Beaver Builder sto
   "crop":    { "x": 0.3125, "y": 0, "w": 0.625, "h": 1 },
   "shape":   { "q": [0.95, 0.2, -0.25, 0.05], "cx": 0.5, "cy": 0.5, "r": 0.42 },
   "polygon": [[0.41, 0.12], [0.73, 0.18], "..."],
-  "edges":   [[0.41, 0.12, 0.55, 0.30], "..."]
+  "edges":   [[0.41, 0.12, 0.55, 0.30], "..."],
+  "faces":   [{ "p": [[0.41, 0.12], "..."], "n": [-0.27, 0.59, 0.76] }, "..."]
 }
 ```
 
 - `crop` is the square, as fractions of the full photo's width (`x`, `w`) and height (`y`, `h`). Fractions make it independent of which image size is loaded. Without a crop, a photo layer uses the largest centred square.
 - `shape` is what the editor needs to reopen the dodecahedron: rotation quaternion `q`, centre `cx`/`cy` and circumradius `r`, all relative to the square.
-- `polygon` (the clip outline) and `edges` (the visible edges) are computed in the editor, so the server never has to do any 3D math. A dodecahedron layer that never went through the editor uses a default pose, precomputed in `BBIS_Layers::DEFAULT_SOLID` (a test checks it against the geometry code).
+- `polygon` (the clip outline), `edges` (the visible edges) and `faces` (the visible faces, each with five corners `p` and its normal `n`) are computed in the editor. The server does no 3D projection; for a light it only compares directions. A dodecahedron layer that never went through the editor uses a default pose, precomputed in `BBIS_Layers::DEFAULT_SOLID` (a test checks it against the geometry code).
+- Layers saved before 0.3.0 have no `faces` and render flat. The editor adds them when the light is switched on.
+- After a save, Beaver Builder hands settings back with extra backslashes until the builder is reloaded. `BBIS_Stamps::decode()` and the editor remove them; without that, a reopened layer would fall back to the default pose.
 
 A library stack is a private post of type `bbis_stack`, with its layers in the `_bbis_stack` meta field, in the same format. Layers are cleaned on save (`BBIS_Layers::clean()`): only the layer form's own settings are kept, and the editor's result is validated and clamped. Saving requires a nonce plus the `edit_posts` and `upload_files` capabilities.
 
@@ -131,7 +152,7 @@ A library stack is a private post of type `bbis_stack`, with its layers in the `
 
 The module outputs a square wrapper with one absolutely positioned element per layer, in list order and without any `z-index`. Positioned elements without a `z-index` paint in document order, so the order of the list is the order on screen. The wrapper isolates the stack (`isolation: isolate`), so nothing from outside can slide in between layers.
 
-Each shape layer is an SVG with a `viewBox` of 0 to 1000: a polygon or rectangle for a colour, or an `<image>` clipped with a `<clipPath>` for a photo. The photo is placed so that the stored crop fills the viewBox. Edge lines use `vector-effect="non-scaling-stroke"` so their width is constant in screen pixels. Text layers are plain HTML.
+Each shape layer is an SVG with a `viewBox` of 0 to 1000: a polygon or rectangle for a colour, or an `<image>` clipped with a `<clipPath>` for a photo. A lit dodecahedron has one more polygon per visible face on top of its outline. The photo is placed so that the stored crop fills the viewBox. Edge lines use `vector-effect="non-scaling-stroke"` so their width is constant in screen pixels. Text layers are plain HTML.
 
 Size, offset, rotation and opacity are written to the module's CSS file, per layer (`modules/bbis-stack/includes/frontend.css.php`), together with the text colours and typography.
 
@@ -145,10 +166,11 @@ For photos, the image size is picked automatically: the smallest registered size
 - Each row in the layer list shows the layer's label, or an automatic one ("Pentagon, #1daaff"). `js/settings.js` sets that text itself whenever a layer changes, because Beaver Builder only refreshes a row after its layer form is saved when the row had a `preview_text` value when the list was drawn (`ui-field-form.php` writes `data-preview-text` only then). New and unlabelled layers would otherwise keep their old text until the module is reopened.
 - Beaver Builder's select toggles do not cascade (a toggle on a hidden select still shows its fields), so the fields that depend on more than one select are shown and hidden by the layer form's helper in `js/settings.js`.
 - Two custom field types are registered through the `fl_builder_custom_fields` filter: `bbis-stamp-editor` (`fields/stamp-editor.php`), the editor inside a layer, and `bbis-stack-library` (`fields/stack-library.php`), the library controls.
-- The editor reads the layer's fill, photo and shape straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
+- The editor reads the layer's fill, photo, shape and light straight from the layer form. Only its hidden result input has a `name`, so dragging never triggers Beaver Builder's preview refresh until a change is committed.
 - While a layer form is open, Beaver Builder's preview sends the module form and the layer form as one set of settings, so a layer setting with the same name as a module setting overwrites it. A layer field named `type` once replaced the module's own type, and the module disappeared from the preview. Beaver Builder's field reference reserves `type` and `connection`; every name here has the `bbis_` prefix, so no layer setting can collide with a module setting.
 - Beaver Builder only collects photo previews for a module's top-level photo fields, not for photos inside a nested form. The module fills in each layer's `bbis_photo_src` itself, so the thumbnails show.
 - Since Beaver Builder 2.9 the settings panel runs in the top window while the layout renders in an iframe. The editor scripts are therefore enqueued on `fl_builder_ui_enqueue_scripts` (the top window), and also on `wp_enqueue_scripts` while the builder is active, which covers the legacy single-window UI.
+- Global colours are CSS variables that Beaver Builder only defines in the layout's iframe, so the editor looks them up there to draw them on its canvas. The colour fields do not support picking a global colour yet, only a typed variable.
 - The editor UI reuses Beaver Builder's own classes and CSS variables (button group, field description, panel colours), so it follows the builder's light and dark themes.
 
 ### Ajax endpoints
@@ -193,7 +215,7 @@ All go through `admin-ajax.php`, with the `bbis_editor` nonce in the `bbis_nonce
     │   ├── js/bbis-editor.js     the interactive editor
     │   └── css/bbis-editor.css   editor layout
     ├── languages/                .pot template and translations
-    └── tests/                    geometry tests, and a check of the default dodecahedron
+    └── tests/                    geometry and light tests, and a check of the default dodecahedron
 ```
 
 `local/` (the LocalWP site), `dist/` (local release builds), `.env`, `.idea/` and `docs/private/` are ignored by git.
@@ -289,6 +311,7 @@ Planned:
 
 Smaller items:
 
+- **Global colours in the colour fields.** Beaver Builder stores a picked global colour as a field connection, which the layer's colour fields and the library do not support yet.
 - **More room to edit.** In Beaver Builder's default panel size the editor fills the visible area. A larger pop-out editor would help.
 - **Image resolution.** The 1200 pixel target for picking an image size is a first guess and may need tuning, or a setting.
 

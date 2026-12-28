@@ -798,6 +798,7 @@ class BBIS_Layers {
 	 * automatic label. Examples:
 	 *   Heading "Hello world" in 25px bold Comic Sans MS
 	 *   Colour #1daaff, shaped as a pentagon, 45% opacity
+	 *   Colour #b5334a, shaped as a dodecahedron, lit from 135°
 	 *   photo-25.jpg cut out as a 600x600 square, shaped as a dodecahedron
 	 *
 	 * @param array $layer Normalised layer.
@@ -805,6 +806,10 @@ class BBIS_Layers {
 	 */
 	public static function describe( $layer ) {
 		$extra = array();
+		if ( isset( $layer['light_angle'] ) ) {
+			/* translators: %s: direction of the light in degrees, e.g. "135" */
+			$extra[] = sprintf( __( 'lit from %s°', 'bb-image-stamper' ), BBIS_Stamps::fmt( $layer['light_angle'] ) );
+		}
 		if ( $layer['rotation'] ) {
 			/* translators: %s: rotation in degrees, e.g. "-12" */
 			$extra[] = sprintf( __( 'rotated %s°', 'bb-image-stamper' ), BBIS_Stamps::fmt( $layer['rotation'] ) );

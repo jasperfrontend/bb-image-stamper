@@ -33,7 +33,7 @@ Regenerate with WP-CLI. LocalWP ships it; replace `wp` with the full PHP and pha
 
 ```sh
 # 1. Rebuild the template from the source
-wp i18n make-pot . languages/bb-image-stamper.pot --domain=bb-image-stamper --exclude=tests,languages --headers='{"Report-Msgid-Bugs-To":""}'
+wp i18n make-pot . languages/bb-image-stamper.pot --slug=bb-image-stamper --domain=bb-image-stamper --exclude=tests,languages --headers='{"Report-Msgid-Bugs-To":""}'
 
 # 2. Pull new or changed strings into each translation, then translate them
 wp i18n update-po languages/bb-image-stamper.pot languages/
