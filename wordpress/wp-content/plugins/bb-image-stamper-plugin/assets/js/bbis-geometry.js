@@ -193,6 +193,52 @@
 		};
 	}
 
+	// ---- Light -------------------------------------------------------------
+
+	/** The same rule and numbers as BBIS_Layers::shades() in PHP, see there. */
+	var LIGHT_HEIGHT = 0.48;
+	var SHADE_MIN = -0.62;
+	var SHADE_MAX = 0.88;
+	var AUTO_SHADOW = 0.4;
+	var AUTO_LIGHT = 0.5;
+
+	/** Unit vector pointing at the light. Degrees run counter-clockwise from the right. */
+	function lightVector( angle ) {
+		var a = angle * Math.PI / 180;
+		var flat = Math.sqrt( 1 - LIGHT_HEIGHT * LIGHT_HEIGHT );
+		return [ Math.cos( a ) * flat, Math.sin( a ) * flat, LIGHT_HEIGHT ];
+	}
+
+	/** Where a face sits between full shadow (0) and full light (1). */
+	function facePlace( normal, light ) {
+		return Math.max( 0, Math.min( 1, ( dot( normal, light ) - SHADE_MIN ) / ( SHADE_MAX - SHADE_MIN ) ) );
+	}
+
+	/** Mixes two [ r, g, b ] colours, t is the share of b. Rounded, like the hex colours PHP makes. */
+	function mixColors( a, b, t ) {
+		return a.map( function ( v, i ) { return Math.round( v * ( 1 - t ) + b[ i ] * t ); } );
+	}
+
+	/**
+	 * One colour per face, on a scale from shadow through middle to light.
+	 *
+	 * @param {{n: number[]}[]} faces  Visible faces from project().
+	 * @param {number[]|null}   shadow [ r, g, b ], or null for a darker middle colour.
+	 * @param {number[]}        middle [ r, g, b ].
+	 * @param {number[]|null}   light  [ r, g, b ], or null for a lighter middle colour.
+	 * @param {number}          angle  Direction of the light in degrees.
+	 * @return {number[][]} [ r, g, b ] per face.
+	 */
+	function shades( faces, shadow, middle, light, angle ) {
+		var vector = lightVector( angle );
+		shadow = shadow || mixColors( middle, [ 0, 0, 0 ], AUTO_SHADOW );
+		light = light || mixColors( middle, [ 255, 255, 255 ], AUTO_LIGHT );
+		return faces.map( function ( f ) {
+			var place = facePlace( f.n, vector );
+			return place < 0.5 ? mixColors( shadow, middle, place * 2 ) : mixColors( middle, light, place * 2 - 1 );
+		} );
+	}
+
 	/** A pleasant starting pose: tilted so it clearly reads as a 3D solid. */
 	function defaultShape() {
 		var q = quat.multiply( quat.fromAxisAngle( [ 1, 0, 0 ], 0.42 ), quat.fromAxisAngle( [ 0, 1, 0 ], -0.55 ) );
@@ -207,6 +253,10 @@
 		quat: quat,
 		convexHull: convexHull,
 		project: project,
+		LIGHT: { LIGHT_HEIGHT: LIGHT_HEIGHT, SHADE_MIN: SHADE_MIN, SHADE_MAX: SHADE_MAX, AUTO_SHADOW: AUTO_SHADOW, AUTO_LIGHT: AUTO_LIGHT },
+		lightVector: lightVector,
+		facePlace: facePlace,
+		shades: shades,
 		defaultShape: defaultShape
 	};
 } ) );

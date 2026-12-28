@@ -10,6 +10,7 @@
 	 * on more than one select are shown and hidden here:
 	 *
 	 *   - the editor: shape layers with a photo, or with a 3D shape;
+	 *   - the light fields: shape layers with a 3D shape and a colour;
 	 *   - the edge-line fields: shape layers with a 3D shape.
 	 */
 	FLBuilder.registerModuleHelper( 'bbis_layer', {
@@ -23,13 +24,16 @@
 			var update = function () {
 				var shape = 'stamp' === val( 'bbis_layer_type' );
 				var solid = shape && 'solid' === val( 'bbis_shape' );
+				var canLight = solid && 'photo' !== val( 'bbis_fill' );
 
 				form.find( '#fl-field-bbis_stamp' ).toggle( shape && ( solid || 'photo' === val( 'bbis_fill' ) ) );
+				form.find( '#fl-field-bbis_light' ).toggle( canLight );
+				form.find( '#fl-field-bbis_light_shadow, #fl-field-bbis_light_color, #fl-field-bbis_light_angle' ).toggle( canLight && 'yes' === val( 'bbis_light' ) );
 				form.find( '#fl-field-bbis_show_edges' ).toggle( solid );
 				form.find( '#fl-field-bbis_edge_color, #fl-field-bbis_edge_width' ).toggle( solid && 'yes' === val( 'bbis_show_edges' ) );
 			};
 
-			form.find( 'select[name="bbis_layer_type"], select[name="bbis_fill"], select[name="bbis_shape"], select[name="bbis_show_edges"]' ).on( 'change', update );
+			form.find( 'select[name="bbis_layer_type"], select[name="bbis_fill"], select[name="bbis_shape"], select[name="bbis_light"], select[name="bbis_show_edges"]' ).on( 'change', update );
 			update();
 
 			if ( ! editorEl ) {

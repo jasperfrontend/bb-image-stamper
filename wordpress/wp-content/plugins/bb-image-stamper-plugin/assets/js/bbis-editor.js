@@ -55,6 +55,45 @@
 		return /^[0-9a-f]{3,8}$/i.test( v ) ? '#' + v : v;
 	}
 
+	/** Shown when there is no fill colour, or none that a canvas can use. */
+	var NEUTRAL = '#a8c5c0';
+
+	/**
+	 * The window with the layout. Beaver Builder's global colours are CSS
+	 * variables that only exist there, not in the window with the settings.
+	 */
+	function layoutWindow() {
+		var ui = root.FLBuilder && root.FLBuilder.UIIFrame;
+		try {
+			return ( ui && ui.getIFrameWindow && ui.getIFrameWindow() ) || root;
+		} catch ( e ) {
+			return root;
+		}
+	}
+
+	/**
+	 * Any CSS colour, variables included, as [ r, g, b, a ]. Null when it is
+	 * empty, not a colour, or a variable that does not exist.
+	 */
+	function resolveColor( color ) {
+		var win = layoutWindow(), doc = win.document;
+		if ( ! color || ! doc || ! doc.body ) {
+			return null;
+		}
+		var probe = doc.createElement( 'span' );
+		probe.style.backgroundColor = color;
+		if ( ! probe.style.backgroundColor ) {
+			return null;
+		}
+		probe.style.display = 'none';
+		doc.body.appendChild( probe );
+		var m = /^rgba?\(([^)]+)\)$/.exec( win.getComputedStyle( probe ).backgroundColor );
+		doc.body.removeChild( probe );
+		var c = m ? m[ 1 ].split( /[\s,\/]+/ ).map( Number ) : [];
+		// A variable that does not exist computes to transparent.
+		return c.length < 3 || 0 === c[ 3 ] ? null : [ c[ 0 ], c[ 1 ], c[ 2 ], c.length > 3 ? c[ 3 ] : 1 ];
+	}
+
 	/** Same regular polygon as BBIS_Layers::polygon() in PHP. */
 	function regularPolygon( sides ) {
 		var pts = [];
@@ -119,6 +158,8 @@
 		this.shape = stored.shape && stored.shape.q ? {
 			q: stored.shape.q, cx: stored.shape.cx, cy: stored.shape.cy, r: stored.shape.r
 		} : defaultShape();
+		this.hasFaces = !! ( stored.faces && stored.faces.length );
+		this.colors = {};
 		this.size = 0;
 		this.timer = null;
 
@@ -144,7 +185,11 @@
 				color: cssColor( this.field( 'bbis_fill_color' ) ),
 				photo: parseInt( this.field( 'bbis_photo' ), 10 ) || 0,
 				shape: this.field( 'bbis_shape' ) || 'polygon',
-				sides: this.field( 'bbis_sides' )
+				sides: this.field( 'bbis_sides' ),
+				light: this.field( 'bbis_light' ),
+				lightShadow: cssColor( this.field( 'bbis_light_shadow' ) ),
+				lightColor: cssColor( this.field( 'bbis_light_color' ) ),
+				lightAngle: this.field( 'bbis_light_angle' )
 			};
 		},
 
@@ -156,10 +201,20 @@
 			return 'solid' === this.layer.shape;
 		},
 
-		/** Follows the layer's fill, photo and shape. */
+		isLit: function () {
+			return this.isSolid() && ! this.isPhoto() && 'yes' === this.layer.light;
+		},
+
+		/** Follows the layer's fill, photo, shape and light. */
 		applyLayer: function () {
 			var self = this;
 			var photo = this.isPhoto() ? this.layer.photo : 0;
+
+			this.colors = {
+				fill: resolveColor( this.layer.color ),
+				shadow: resolveColor( this.layer.lightShadow ),
+				light: resolveColor( this.layer.lightColor )
+			};
 
 			if ( photo && ( ! this.image || this.image.id !== photo ) ) {
 				// The stored crop belongs to the photo the layer was saved with.
@@ -190,6 +245,12 @@
 			this.stage.classList.toggle( 'is-empty', this.isPhoto() && ! photo );
 			this.syncControls();
 			this.render();
+
+			// Layers from 0.2.10 and older have no stored faces, and without
+			// them the page shows no light.
+			if ( this.isLit() && ! this.hasFaces ) {
+				this.commit();
+			}
 		},
 
 		// ---- Setup --------------------------------------------------------
@@ -462,6 +523,7 @@
 					return { p: f.p.map( function ( p ) { return p.map( round ); } ), n: f.n.map( round ) };
 				} );
 			}
+			this.hasFaces = !! data.faces;
 
 			var value = JSON.stringify( data );
 			if ( this.input.value !== value ) {
@@ -506,9 +568,9 @@
 			ctx.clearRect( 0, 0, C, C );
 
 			var outline = this.outline();
-			var path = function () {
+			var path = function ( points ) {
 				ctx.beginPath();
-				outline.forEach( function ( p, i ) {
+				points.forEach( function ( p, i ) {
 					if ( i ) { ctx.lineTo( p[ 0 ] * C, p[ 1 ] * C ); } else { ctx.moveTo( p[ 0 ] * C, p[ 1 ] * C ); }
 				} );
 				ctx.closePath();
@@ -535,8 +597,8 @@
 					ctx.fill( 'evenodd' );
 				}
 			} else if ( outline ) {
-				path();
-				ctx.fillStyle = this.layer.color || '#a8c5c0';
+				path( outline );
+				ctx.fillStyle = this.colors.fill ? 'rgba(' + this.colors.fill.join( ',' ) + ')' : NEUTRAL;
 				ctx.fill();
 			}
 
@@ -545,6 +607,30 @@
 			}
 
 			var geo = G.project( this.shape );
+
+			// The canvas does not show the layer's rotation, so unlike the page
+			// it needs no correction of the angle. Without a usable fill colour
+			// the shape stays flat.
+			if ( this.isLit() && this.colors.fill ) {
+				var rgb = function ( c ) { return c ? c.slice( 0, 3 ) : null; };
+				var angle = parseFloat( this.layer.lightAngle );
+				var shades = G.shades(
+					geo.visibleFaces,
+					rgb( this.colors.shadow ),
+					rgb( this.colors.fill ),
+					rgb( this.colors.light ),
+					isNaN( angle ) ? 135 : clamp( angle, -360, 360 )
+				);
+				geo.visibleFaces.forEach( function ( face, i ) {
+					path( face.p );
+					ctx.fillStyle = ctx.strokeStyle = 'rgb(' + shades[ i ].join( ',' ) + ')';
+					ctx.lineWidth = 1;
+					ctx.lineJoin = 'round';
+					ctx.fill();
+					ctx.stroke();
+				} );
+			}
+
 			var line = function ( segs, style, width, dash ) {
 				ctx.beginPath();
 				segs.forEach( function ( s ) {

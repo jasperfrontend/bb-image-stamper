@@ -301,7 +301,7 @@ FLBuilder::register_settings_form(
 					'bbis_section_shape' => array(
 						'title'  => __( 'Shape', 'bb-image-stamper' ),
 						'fields' => array(
-							'bbis_shape'      => array(
+							'bbis_shape'        => array(
 								'type'    => 'select',
 								'label'   => __( 'Shape', 'bb-image-stamper' ),
 								'default' => 'polygon',
@@ -317,18 +317,49 @@ FLBuilder::register_settings_form(
 									'polygon' => array( 'fields' => array( 'bbis_sides' ) ),
 								),
 							),
-							'bbis_sides'      => array(
+							'bbis_sides'        => array(
 								'type'    => 'unit',
 								'label'   => __( 'Number of sides', 'bb-image-stamper' ),
 								'default' => '5',
 								'slider'  => bbis_slider( BBIS_Layers::MIN_SIDES, BBIS_Layers::MAX_SIDES ),
 							),
-							'bbis_stamp'      => array(
+							'bbis_stamp'        => array(
 								'type'    => 'bbis-stamp-editor',
 								'label'   => '',
 								'default' => '',
 							),
-							'bbis_show_edges' => array(
+							// Shown by js/settings.js, like the edge fields.
+							'bbis_light'        => array(
+								'type'    => 'select',
+								'label'   => __( 'Light', 'bb-image-stamper' ),
+								'default' => 'no',
+								'options' => array(
+									'no'  => __( 'No', 'bb-image-stamper' ),
+									'yes' => __( 'Yes', 'bb-image-stamper' ),
+								),
+								'help'    => __( 'For transparency, use Opacity on the Position tab.', 'bb-image-stamper' ),
+							),
+							'bbis_light_shadow' => array(
+								'type'       => 'color',
+								'label'      => __( 'Shadow colour', 'bb-image-stamper' ),
+								'show_reset' => true,
+								'help'       => __( 'Leave empty for a darker version of the fill colour.', 'bb-image-stamper' ),
+							),
+							'bbis_light_color'  => array(
+								'type'       => 'color',
+								'label'      => __( 'Light colour', 'bb-image-stamper' ),
+								'show_reset' => true,
+								'help'       => __( 'Leave empty for a lighter version of the fill colour.', 'bb-image-stamper' ),
+							),
+							'bbis_light_angle'  => array(
+								'type'    => 'unit',
+								'label'   => __( 'Light direction', 'bb-image-stamper' ),
+								'default' => '135',
+								'units'   => array( 'deg' ),
+								'slider'  => bbis_slider( 0, 360 ),
+								'help'    => __( '135 is top left, 90 is top, 0 is right.', 'bb-image-stamper' ),
+							),
+							'bbis_show_edges'   => array(
 								'type'    => 'select',
 								'label'   => __( 'Show 3D edges', 'bb-image-stamper' ),
 								'default' => 'no',
@@ -337,14 +368,14 @@ FLBuilder::register_settings_form(
 									'yes' => __( 'Yes', 'bb-image-stamper' ),
 								),
 							),
-							'bbis_edge_color' => array(
+							'bbis_edge_color'   => array(
 								'type'       => 'color',
 								'label'      => __( 'Edge colour', 'bb-image-stamper' ),
 								'default'    => 'ffffff',
 								'show_reset' => true,
 								'show_alpha' => true,
 							),
-							'bbis_edge_width' => array(
+							'bbis_edge_width'   => array(
 								'type'    => 'unit',
 								'label'   => __( 'Edge width', 'bb-image-stamper' ),
 								'default' => '2',
